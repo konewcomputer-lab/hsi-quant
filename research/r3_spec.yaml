@@ -1,0 +1,56 @@
+# r3_spec DRAFT - NOT LOCKED (status below). Will be sha256-locked as v1.0.0
+# BEFORE any R3b search, only after Qoder signs off this draft + the v3 registry proposal.
+
+version: "0.1.0-DRAFT"
+status: >
+  DRAFT - awaiting Qoder sign-off. No lock file exists for this spec by design;
+  tests assert that absence. Nothing in this spec authorizes any search yet.
+
+context:
+  oos_exhausted: >
+    HSI test window 2020+ was consumed ONCE by the round-1 final evaluation;
+    2021-2026 was then used IN-SAMPLE by the user-authorized R2 free search.
+    No clean historical OOS window remains. Therefore the ONLY admissible
+    final verdict for R3 candidates is FORWARD SHADOW.
+
+search_space_draft:            # frozen at R3b lock time; figures here are intent
+  entries: registry v2 primary (17) + v3-proposal primaries (pending sign-off)
+  filters: registry v2 secondary (18) + v3-proposal cross-market filters
+           (pending sign-off; hstech excluded, cnh dropped - see proposal file)
+  max_conditions: 4
+  buckets_horizons: {S1: [3, 5, 10], S2: [20, 60], S3: [120], L: [250]}
+  exits: fixed + opposite(cap=bucket max) + atr_trail(k in [2.0, 3.0])
+  direction: long_flat primary; long_short reported if qualifying
+  late_coverage_era_rule: PENDING_QODER_CHOICE   # proposal options A exclude / B neutral-passthrough
+
+validation_draft:
+  method: walk-forward folds 1995..2019 (round-1 fold structure, purge 250d)
+  cross_round_reuse_disclosure: >
+    MANDATORY DISCLOSURE: the 1995-2019 validation years were already the R1
+    selection basis (the L flagged family was chosen there). Reusing them for
+    R3 selection weakens any "fresh validation" claim. Mitigations pre-set:
+    (1) per-bucket DSR sigma (m4_spec v1.1 path, first application);
+    (2) identical hard constraints as R1; (3) candidates surviving selection
+    are NOT promoted - they only earn a forward-shadow slot.
+  hard_ban: >
+    R3 candidates must NEVER be performance-evaluated on historical 2020+ HSI
+    data, in-sample or otherwise. No exception in R3. Violation voids the round.
+
+final_verdict_draft:
+  method: FORWARD SHADOW ONLY
+  start: "first HK trading day after Qoder signs off the R3b selection"
+  minimum_duration_months: 12
+  minimum_trades_before_ruling: {S: 30, L: 10}
+  kill_switch: m5_spec rules unchanged (consecutive losses / maxdd breach / data gate)
+  promotion_criteria: >
+    shadow Sharpe > 0 AND shadow maxDD within bucket constraints AND trade
+    floor met AND DSR_p > 0.95 at ruling time (per-bucket pool). Any failure =
+    the candidate is closed as unvalidated, exactly like round-1's L family.
+
+engine_costs:
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
+  long_leg: blended 2800 adjusted scale + flat-carry ffill (round-1 corrected engine)
+  cost_side: 0.001
+  short_fee: wf_default 2.5%/yr anchors (v1.2)
+  data_gates: 50bp close gate (registry v2.0.0 data_gates, locked) where a
+    second source exists; single-source series disclosed per-source

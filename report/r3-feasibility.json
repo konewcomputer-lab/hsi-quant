@@ -1,0 +1,349 @@
+{
+  "generated_utc": "2026-11-19T08:21:54+00:00",
+  "purpose": "coverage/sanity ONLY",
+  "ban_compliance": "no strategy return, Sharpe, drawdown or performance metric of any candidate is computed on 2020+ (or any era) in this probe",
+  "hsi_reference": {
+    "rows": 9844,
+    "start": "1986-12-31",
+    "end": "2026-11-19"
+  },
+  "candidates": {
+    "gspc": {
+      "symbol": "^GSPC",
+      "status": "ok",
+      "rows": 24839,
+      "start": "1927-12-30",
+      "end": "2026-11-18",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 5497,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.2213,
+      "max_calendar_gap_days": 12,
+      "overlap_vs_hsi": {
+        "common_days": 9603,
+        "only_in_candidate": 445,
+        "only_in_hsi": 240
+      },
+      "wf_1995_2019_ready": true
+    },
+    "ixic": {
+      "symbol": "^IXIC",
+      "status": "ok",
+      "rows": 14065,
+      "start": "1971-02-05",
+      "end": "2026-11-18",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 3457,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.2458,
+      "max_calendar_gap_days": 7,
+      "overlap_vs_hsi": {
+        "common_days": 9603,
+        "only_in_candidate": 445,
+        "only_in_hsi": 240
+      },
+      "wf_1995_2019_ready": true
+    },
+    "vix": {
+      "symbol": "^VIX",
+      "status": "ok",
+      "rows": 9291,
+      "start": "1990-01-02",
+      "end": "2026-11-18",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 9291,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 1.0,
+      "max_calendar_gap_days": 7,
+      "overlap_vs_hsi": {
+        "common_days": 8878,
+        "only_in_candidate": 413,
+        "only_in_hsi": 224
+      },
+      "wf_1995_2019_ready": true
+    },
+    "tnx": {
+      "symbol": "^TNX",
+      "status": "ok",
+      "rows": 16209,
+      "start": "1962-01-02",
+      "end": "2026-11-18",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 16167,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.9974,
+      "max_calendar_gap_days": 7,
+      "overlap_vs_hsi": {
+        "common_days": 9565,
+        "only_in_candidate": 444,
+        "only_in_hsi": 278
+      },
+      "wf_1995_2019_ready": true
+    },
+    "usdcnh": {
+      "symbol": "USDCNH=X",
+      "status": "fetch_failed",
+      "error": "RuntimeError('yfinance returned no rows for USDCNH=X')"
+    },
+    "dxy": {
+      "symbol": "DX-Y.NYB",
+      "status": "ok",
+      "rows": 14190,
+      "start": "1971-01-04",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 14188,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.9999,
+      "max_calendar_gap_days": 7,
+      "overlap_vs_hsi": {
+        "common_days": 9701,
+        "only_in_candidate": 481,
+        "only_in_hsi": 143
+      },
+      "wf_1995_2019_ready": true
+    },
+    "gc": {
+      "symbol": "GC=F",
+      "status": "ok",
+      "rows": 6582,
+      "start": "2000-08-30",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 418,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0635,
+      "max_calendar_gap_days": 5,
+      "overlap_vs_hsi": {
+        "common_days": 6281,
+        "only_in_candidate": 301,
+        "only_in_hsi": 179
+      },
+      "wf_1995_2019_ready": false
+    },
+    "cl": {
+      "symbol": "CL=F",
+      "status": "ok",
+      "rows": 6590,
+      "start": "2000-08-23",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 1,
+      "zero_volume_rows": 13,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.002,
+      "max_calendar_gap_days": 5,
+      "overlap_vs_hsi": {
+        "common_days": 6289,
+        "only_in_candidate": 301,
+        "only_in_hsi": 176
+      },
+      "wf_1995_2019_ready": false
+    },
+    "hg": {
+      "symbol": "HG=F",
+      "status": "ok",
+      "rows": 6586,
+      "start": "2000-08-30",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 73,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0111,
+      "max_calendar_gap_days": 5,
+      "overlap_vs_hsi": {
+        "common_days": 6283,
+        "only_in_candidate": 303,
+        "only_in_hsi": 177
+      },
+      "wf_1995_2019_ready": false
+    },
+    "n225": {
+      "symbol": "^N225",
+      "status": "ok",
+      "rows": 15210,
+      "start": "1965-01-05",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 9238,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.6074,
+      "max_calendar_gap_days": 11,
+      "overlap_vs_hsi": {
+        "common_days": 9284,
+        "only_in_candidate": 506,
+        "only_in_hsi": 560
+      },
+      "wf_1995_2019_ready": true
+    },
+    "ks11": {
+      "symbol": "^KS11",
+      "status": "ok",
+      "rows": 7369,
+      "start": "1996-12-11",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 2,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0003,
+      "max_calendar_gap_days": 11,
+      "overlap_vs_hsi": {
+        "common_days": 7103,
+        "only_in_candidate": 266,
+        "only_in_hsi": 274
+      },
+      "wf_1995_2019_ready": false
+    },
+    "a50_2822": {
+      "symbol": "2822.HK",
+      "status": "ok",
+      "rows": 3498,
+      "start": "2012-08-28",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 81,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0232,
+      "max_calendar_gap_days": 10,
+      "overlap_vs_hsi": {
+        "common_days": 3494,
+        "only_in_candidate": 4,
+        "only_in_hsi": 6
+      },
+      "wf_1995_2019_ready": false
+    },
+    "a50_3188": {
+      "symbol": "3188.HK",
+      "status": "ok",
+      "rows": 3522,
+      "start": "2012-07-19",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 91,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0258,
+      "max_calendar_gap_days": 10,
+      "overlap_vs_hsi": {
+        "common_days": 3518,
+        "only_in_candidate": 4,
+        "only_in_hsi": 10
+      },
+      "wf_1995_2019_ready": false
+    },
+    "hsce": {
+      "symbol": "^HSCE",
+      "status": "ok",
+      "rows": 8226,
+      "start": "1993-07-15",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 2042,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.2482,
+      "max_calendar_gap_days": 6,
+      "overlap_vs_hsi": {
+        "common_days": 8225,
+        "only_in_candidate": 1,
+        "only_in_hsi": 1
+      },
+      "wf_1995_2019_ready": true
+    },
+    "hstech": {
+      "symbol": "^HSTECH",
+      "status": "fetch_failed",
+      "error": "RuntimeError('yfinance returned no rows for ^HSTECH')"
+    },
+    "hstech_3033": {
+      "symbol": "3033.HK",
+      "status": "ok",
+      "rows": 1530,
+      "start": "2020-08-27",
+      "end": "2026-11-19",
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "zero_volume_rows": 13,
+      "nan_volume_rows": 0,
+      "zero_volume_ratio": 0.0085,
+      "max_calendar_gap_days": 6,
+      "overlap_vs_hsi": {
+        "common_days": 1530,
+        "only_in_candidate": 0,
+        "only_in_hsi": 2
+      },
+      "wf_1995_2019_ready": false
+    }
+  },
+  "second_sources": {
+    "gspc_sina": {
+      "status": "no such akshare function"
+    },
+    "hsce_sina": {
+      "status": "ok",
+      "rows": 3261,
+      "start": "2013-08-20",
+      "end": "2026-11-18"
+    },
+    "hstech_sina": {
+      "status": "ok",
+      "rows": 1538,
+      "start": "2020-08-17",
+      "end": "2026-11-18"
+    }
+  },
+  "constituents_point_in_time": {
+    "cons_flavoured_functions": [
+      "index_stock_cons",
+      "index_stock_cons_csindex",
+      "index_stock_cons_sina",
+      "index_stock_cons_weight_csindex",
+      "index_third_cons_sw",
+      "macro_china_construction_index",
+      "macro_china_construction_price_index",
+      "macro_china_consumer_confidence",
+      "macro_china_consumer_goods_retail",
+      "stock_board_concept_cons_em",
+      "stock_board_industry_cons_em"
+    ],
+    "hsi_flavoured_functions": [
+      "fund_exchange_nav_em",
+      "fund_exchange_nav_hist_em",
+      "fund_exchange_rank_em",
+      "fund_portfolio_change_em",
+      "fund_scale_change_em",
+      "futures_foreign_commodity_subscribe_exchange_symbol",
+      "futures_hq_subscribe_exchange_symbol",
+      "stock_board_change_em",
+      "stock_changes_em",
+      "stock_gdfx_free_holding_change_em",
+      "stock_gdfx_holding_change_em",
+      "stock_industry_change_cninfo",
+      "stock_info_change_name",
+      "stock_info_sz_change_name",
+      "stock_management_change_ths",
+      "stock_sgt_reference_exchange_rate_sse",
+      "stock_sgt_reference_exchange_rate_szse",
+      "stock_sgt_settlement_exchange_rate_sse",
+      "stock_sgt_settlement_exchange_rate_szse",
+      "stock_share_change_all_cninfo",
+      "stock_share_change_cninfo",
+      "stock_share_hold_change_bse",
+      "stock_share_hold_change_sse",
+      "stock_share_hold_change_szse",
+      "stock_shareholder_change_ths"
+    ],
+    "direct_attempts": {},
+    "verdict": "OUT_OF_SCOPE: no free point-in-time HSI membership source locally (akshare exposes none; Hang Seng Indexes Co. publishes current factsheets and recent change notices only; the 33->52->100 revamps make survivorship bias material). Index-level only."
+  }
+}

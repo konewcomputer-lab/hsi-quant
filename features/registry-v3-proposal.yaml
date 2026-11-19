@@ -1,0 +1,68 @@
+# registry v3 PROPOSAL (cross-market conditions) - NOT APPLIED.
+# Status: PROPOSAL awaiting Qoder sign-off. Nothing here enters features/registry.yaml
+# (v2.0.0 stays locked) until sign-off bumps it to v3.0.0 with a new sha256 lock.
+# New kinds land in features/conditions.py with the same M2 no-lookahead battery.
+
+status: PROPOSAL_ONLY
+proposed_registry_version: 3.0.0
+date: "2026-11-19"
+basis: report/r3-feasibility.json (coverage probed; NO strategy evaluation anywhere)
+alignment_rules:
+  us_commodity_fx_sources: shift_1   # their close t-1 is known before HSI day-t open
+  hk_listed_sources: same_day        # A50 ETFs / 3033 share the HSI session
+era_rule_options_for_qoder:
+  A_exclude_late_coverage: drop any source starting after 1995-01 from R3b filters
+  B_neutral_passthrough: keep them; inactive era (pre-coverage) treated as filter-neutral
+                         True with hard era disclosure in every result table
+
+primary_additions:   # candidate NEW entry conditions (HSI-executable, causal)
+  - id: gap_down_reclaim_long
+    kind: hsi_gap_reclaim            # to implement in R3b: open_t <= (1+g)*close_{t-1}
+    params: {gap_pct: -1.0}           # and close_t > open_t (reclaim), signal at close t
+    role: entry
+    direction: long
+    source: hsi_yf (own cache)
+    alignment: same_day
+    warmup_days: 3
+    wf_1995_2019_ready: true
+    rationale: panic gap-down days that reclaim by the close are capitulation-reversal
+      events; strictly causal (evaluated at close t, executed t+1)
+  - id: a50_hsi_relstr_cross_up
+    kind: relstr_cross               # to implement: 20d log-ratio momentum A50/HSI cross up
+    params: {n: 20}
+    role: entry
+    direction: long
+    source: r3_a50_3188_yf vs hsi_yf
+    alignment: same_day (HK-listed)
+    warmup_days: 21
+    usable_from: "2012-08"            # A50 ETF listing; era rule A/B applies
+    wf_1995_2019_ready: false
+    rationale: onshore/offshore China rotation - offshore A50 leading HSI signals
+      mainland-driven risk appetite turns
+
+secondary_additions:  # candidate cross-market regime FILTERS
+  - {id: us_overnight_state_up, kind: ext_overnight_state, params: {n: 1}, source: r3_gspc_yf, alignment: shift_1, warmup_days: 3, wf_1995_2019_ready: true, rationale: "global risk-on/off transmitted into HSI opens"}
+  - {id: us_overnight_state_down, kind: ext_overnight_state, params: {n: 1, invert: true}, source: r3_gspc_yf, alignment: shift_1, warmup_days: 3, wf_1995_2019_ready: true, rationale: "same, bearish side"}
+  - {id: vix_pct_expanding_above_80, kind: ext_pct_expanding, params: {min_periods: 200, pct: 0.80}, source: r3_vix_yf, alignment: shift_1, warmup_days: 230, wf_1995_2019_ready: true, rationale: "global stress regime gate"}
+  - {id: vix_pct_expanding_below_20, kind: ext_pct_expanding, params: {min_periods: 200, pct: 0.80, invert: true}, source: r3_vix_yf, alignment: shift_1, warmup_days: 230, wf_1995_2019_ready: true, rationale: "calm regime gate"}
+  - {id: tnx_mom20_state_up, kind: ext_mom_state, params: {n: 20}, source: r3_tnx_yf, alignment: shift_1, warmup_days: 25, wf_1995_2019_ready: true, rationale: "rising US yields pressure HK equities (discount rate channel)"}
+  - {id: dxy_mom20_state_up, kind: ext_mom_state, params: {n: 20}, source: r3_dxy_yf, alignment: shift_1, warmup_days: 25, wf_1995_2019_ready: true, rationale: "strong USD = EM outflow regime"}
+  - {id: n225_overnight_state_down, kind: ext_overnight_state, params: {n: 1, invert: true}, source: r3_n225_yf, alignment: shift_1, warmup_days: 3, wf_1995_2019_ready: true, rationale: "Asia session risk transmission"}
+  - {id: ks11_mom20_state_up, kind: ext_mom_state, params: {n: 20}, source: r3_ks11_yf, alignment: shift_1, warmup_days: 25, usable_from: "1997-01", wf_1995_2019_ready: false, rationale: "Korea (cyclicals/semis proxy) momentum regime"}
+  - {id: gc_mom20_state_up, kind: ext_mom_state, params: {n: 20}, source: r3_gc_yf, alignment: shift_1, warmup_days: 25, usable_from: "2000-09", wf_1995_2019_ready: false, rationale: "gold momentum = risk-hedge/inflation regime"}
+  - {id: cl_mom20_state_up, kind: ext_mom_state, params: {n: 20}, source: r3_cl_yf, alignment: shift_1, warmup_days: 25, usable_from: "2000-09", wf_1995_2019_ready: false, rationale: "energy cost impulse"}
+  - {id: hsce_hsi_relstr_state_up, kind: ext_relstr_state, params: {n: 20}, source: r3_hsce_yf vs hsi_yf, alignment: same_day, warmup_days: 25, wf_1995_2019_ready: true, rationale: "mainland tilt vs HK local rotation"}
+
+excluded_or_dropped:
+  - id: hstech_hsi_ratio
+    status: EXCLUDED_FROM_R3B_RECOMMENDATION
+    reason: >
+      HSTECH index not on Yahoo (404); ETF proxy 3033.HK covers 2020-08+ only,
+      which cannot support 1995-2019 WF validation; shadow-era-only input would
+      be unauditable against the selected history. Documented for a future era.
+  - id: cnh_mom20_state
+    status: DROPPED_SOURCE_INFEASIBLE
+    reason: >
+      Yahoo FX API restricts USDCNH=X / CNH=X to period 1d/5d (no history);
+      akshare FX alternative not probed in R3a. Re-open only if Qoder
+      prioritizes a CNH source, with its own feasibility probe first.
