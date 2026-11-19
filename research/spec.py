@@ -1,4 +1,4 @@
-"""Loader for the locked M3 spec (research/m3_spec.yaml, sha256-locked)."""
+"""Loader for locked research specs (m3_spec.yaml, m4_spec.yaml - sha256-locked)."""
 
 import hashlib
 import json
@@ -10,12 +10,58 @@ import yaml
 SPEC_PATH = Path(__file__).resolve().parent / "m3_spec.yaml"
 LOCK_PATH = Path(__file__).resolve().parent / "m3_spec.lock.json"
 
+_NAMED = {
+    "m3": (SPEC_PATH, LOCK_PATH, ("version", "horizons", "methods", "fdr", "subperiods",
+                                  "stability", "exclusions", "gate", "sample")),
+    "m4": (Path(__file__).resolve().parent / "m4_spec.yaml",
+           Path(__file__).resolve().parent / "m4_spec.lock.json",
+           ("version", "search_space", "walk_forward", "selection", "batteries", "protections")),
+}
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def load_named(name: str) -> dict:
+    spec_path, lock_path, required = _NAMED[name]
+    data = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    for key in required:
+        if key not in data:
+            raise ValueError(f"{name} spec missing key: {key}")
+    return data
+
+
+def verify_named_lock(name: str) -> list[str]:
+    _, lock_path, _ = _NAMED[name]
+    if not lock_path.exists():
+        return [f"lock file missing: {lock_path.name}"]
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    data = load_named(name)
+    problems = []
+    if _sha256(_NAMED[name][0]) != lock.get("sha256"):
+        problems.append(f"{name} spec sha256 mismatch vs lock")
+    if data["version"] != lock.get("version"):
+        problems.append(f"{name} spec version mismatch vs lock")
+    return problems
+
+
+def write_named_lock(name: str) -> dict:
+    data = load_named(name)
+    _, lock_path, _ = _NAMED[name]
+    lock = {"version": data["version"], "sha256": _sha256(_NAMED[name][0])}
+    lock_path.write_text(json.dumps(lock, indent=2, sort_keys=True), encoding="utf-8")
+    return lock
+
+
+# ---- m3-era function names kept for backward compatibility ----
+
 REQUIRED_KEYS = ("version", "horizons", "methods", "fdr", "subperiods", "stability",
                  "exclusions", "gate", "sample")
 
 
 def sha256_of_spec(path: Path = SPEC_PATH) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return _sha256(path)
 
 
 def load_spec(path: Path = SPEC_PATH) -> dict:
@@ -31,34 +77,25 @@ def load_spec(path: Path = SPEC_PATH) -> dict:
 
 
 def verify_lock() -> list[str]:
-    if not LOCK_PATH.exists():
-        return ["lock file missing: research/m3_spec.lock.json"]
-    lock = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
-    data = load_spec()
-    problems = []
-    if sha256_of_spec() != lock.get("sha256"):
-        problems.append("m3 spec sha256 mismatch vs lock")
-    if data["version"] != lock.get("version"):
-        problems.append("m3 spec version mismatch vs lock")
-    return problems
+    return verify_named_lock("m3")
 
 
 def write_lock() -> dict:
-    data = load_spec()
-    lock = {"version": data["version"], "sha256": sha256_of_spec()}
-    LOCK_PATH.write_text(json.dumps(lock, indent=2, sort_keys=True), encoding="utf-8")
-    return lock
+    return write_named_lock("m3")
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[1] not in ("lock", "check"):
-        print("usage: python -m research.spec [lock|check]")
+    if len(argv) < 2 or argv[1] not in ("lock", "check") or (
+        len(argv) > 2 and argv[2] not in _NAMED
+    ):
+        print("usage: python -m research.spec [lock|check] [m3|m4]")
         return 2
+    name = argv[2] if len(argv) > 2 else "m3"
     if argv[1] == "lock":
-        lock = write_lock()
-        print(f"wrote {LOCK_PATH.name}: version={lock['version']} sha256={lock['sha256'][:12]}")
+        lock = write_named_lock(name)
+        print(f"wrote {name} lock: version={lock['version']} sha256={lock['sha256'][:12]}")
         return 0
-    problems = verify_lock()
+    problems = verify_named_lock(name)
     for p in problems:
         print(f"[FAIL] {p}")
     return 1 if problems else 0

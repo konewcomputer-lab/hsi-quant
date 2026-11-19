@@ -48,6 +48,158 @@ def perf_metrics(daily_ret: np.ndarray, trading_days: int = TRADING_DAYS) -> dic
     }
 
 
+def run_strategy(
+    trig_long: pd.Series,
+    trig_short: pd.Series,
+    long_flat: bool,
+    exit_rule: str,
+    horizon,
+    exec_open: bool,
+    long_open: pd.Series,
+    long_close: pd.Series,
+    ref_open: pd.Series,
+    ref_close: pd.Series,
+    exit_trig: pd.Series | None = None,
+    atr_pct: pd.Series | None = None,
+    trail_k: float | None = None,
+    cap_days: int | None = None,
+    cost_side: float = 0.001,
+    short_fee_annual: float = 0.0125,
+    window_start=None,
+    window_end=None,
+) -> dict:
+    """M4 generalized combo engine (m1b run_baseline stays untouched for reproducibility).
+
+    exit_rule: "fixed" (hold `horizon` days) | "opposite" (exit on `exit_trig` at
+    close t, executed t+1) | "atr_trail" (k*ATR% trailing, checked from the day
+    after entry). opposite/atr trades hard-cap at `cap_days`. Entries restricted
+    to [window_start, window_end]; every trade truncates at the window end.
+    Returns daily factors, held mask and per-trade records (with exit reason).
+    """
+    idx = long_close.index
+    n = len(idx)
+    if not (
+        long_open.index.equals(idx)
+        and ref_open.index.equals(idx)
+        and ref_close.index.equals(idx)
+        and trig_long.index.equals(idx)
+        and trig_short.index.equals(idx)
+    ):
+        raise ValueError("all series must share one aligned index")
+    if exit_rule in ("opposite", "atr_trail") and window_end is None and cap_days is None:
+        raise ValueError(f"{exit_rule} requires cap_days")
+    tl = trig_long.to_numpy(dtype=bool)
+    ts = trig_short.to_numpy(dtype=bool)
+    lo = long_open.to_numpy(dtype=float)
+    lc = long_close.to_numpy(dtype=float)
+    ro = ref_open.to_numpy(dtype=float)
+    rc = ref_close.to_numpy(dtype=float)
+    et = exit_trig.to_numpy(dtype=bool) if exit_trig is not None else None
+    atrp = atr_pct.to_numpy(dtype=float) if atr_pct is not None else None
+    fee_d = short_fee_annual / TRADING_DAYS
+
+    w_lo = 0 if window_start is None else int(idx.searchsorted(pd.Timestamp(window_start), "left"))
+    w_hi = n if window_end is None else int(idx.searchsorted(pd.Timestamp(window_end), "right"))
+    last = w_hi - 1
+
+    factors = np.ones(n)
+    held = np.zeros(n, dtype=bool)
+    trades: list[dict] = []
+    pos_until = -1
+    for t in range(max(0, w_lo - 1), min(last, n - 1)):
+        e = t + 1
+        if e > last or e <= pos_until:
+            continue
+        d = 1 if tl[t] else (-1 if (not long_flat and ts[t]) else 0)
+        if d == 0:
+            continue
+        po, pc = (lo, lc) if d == 1 else (ro, rc)
+        reason = ""
+        if exit_rule == "fixed":
+            x = e + int(horizon)
+            reason = "horizon" if x <= last else "window_end"
+            if x > last:
+                x = last
+        elif exit_rule == "opposite":
+            x = None
+            for t2 in range(e, last):
+                if et[t2]:
+                    x = t2 + 1
+                    reason = "opposite"
+                    break
+            if x is None:
+                x = min(e + int(cap_days), last)
+                reason = "cap" if e + int(cap_days) <= last else "window_end"
+        elif exit_rule == "atr_trail":
+            x = None
+            ext = pc[e]
+            for t2 in range(e + 1, last):
+                ext = max(ext, pc[t2]) if d == 1 else min(ext, pc[t2])
+                hit = (
+                    pc[t2] < ext * (1.0 - float(trail_k) * atrp[t2])
+                    if d == 1
+                    else pc[t2] > ext * (1.0 + float(trail_k) * atrp[t2])
+                )
+                if hit:
+                    x = t2 + 1
+                    reason = "trail"
+                    break
+            if x is None:
+                x = min(e + int(cap_days), last)
+                reason = "cap" if e + int(cap_days) <= last else "window_end"
+        else:
+            raise ValueError(f"unknown exit_rule: {exit_rule}")
+        if x <= e:
+            continue
+
+        price_days: list[tuple[int, float]] = []
+        if exec_open and reason != "window_end":
+            ent_ok = bool(np.isfinite(po[e]) and po[e] > 0)
+            xit_ok = bool(np.isfinite(po[x]) and po[x] > 0)
+            price_days.append((e, pc[e] / po[e] if ent_ok else 1.0))
+            for t2 in range(e + 1, x):
+                price_days.append((t2, pc[t2] / pc[t2 - 1]))
+            price_days.append((x, po[x] / pc[x - 1] if xit_ok else pc[x] / pc[x - 1]))
+            fee_days = set(range(e, x + 1))
+        else:
+            price_days.append((e, 1.0))  # entry at close_e: cost only, no price move
+            for t2 in range(e + 1, x + 1):
+                price_days.append((t2, pc[t2] / pc[t2 - 1]))
+            fee_days = set(range(e + 1, x + 1))
+        cost_days = {e, x}
+        tf = 1.0
+        for t2, ratio in price_days:
+            f = ratio if d == 1 else 1.0 - (ratio - 1.0)
+            if d == -1 and t2 in fee_days:
+                f -= fee_d
+            if t2 in cost_days:
+                f *= 1.0 - cost_side
+            factors[t2] *= f
+            held[t2] = True
+            tf *= f
+        trades.append(
+            {
+                "dir": int(d),
+                "entry_pos": int(e),
+                "exit_pos": int(x),
+                "entry_date": str(idx[e].date()),
+                "exit_date": str(idx[x].date()),
+                "reason": reason,
+                "truncated": reason == "window_end",
+                "ret": float(tf - 1.0),
+            }
+        )
+        pos_until = x
+    return {
+        "factors": factors,
+        "held": held,
+        "trades": trades,
+        "w_lo": w_lo,
+        "w_hi": w_hi,
+        "n_trades": len(trades),
+    }
+
+
 def run_baseline(
     trig_long: pd.Series,
     trig_short: pd.Series,

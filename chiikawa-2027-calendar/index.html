@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=297mm">
+<title>吉伊卡哇 CHIIKAWA 2027 年曆卡 ・ 香港公眾假期</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Zen+Maru+Gothic:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+@page{ size:297mm 210mm; margin:0; }
+*{ margin:0; padding:0; box-sizing:border-box;
+   -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+html,body{ background:#FFF6DC; }
+body{ font-family:'Baloo 2','Noto Sans TC','Microsoft JhengHei',sans-serif; color:#7A6248; }
+
+.sheet{
+  width:297mm; height:210mm; overflow:hidden; position:relative;
+  background:#FFF6DC;
+  background-image:radial-gradient(#FBEBC4 0.65mm, transparent 0.85mm);
+  background-size:13mm 13mm;
+  padding:4.5mm 5.5mm 4mm;
+  display:flex; flex-direction:column;
+}
+
+/* ================= header ================= */
+header{ display:flex; gap:3.5mm; height:42mm; flex:none; }
+.title-card{
+  flex:1; position:relative; overflow:hidden;
+  background:#FFFDF6; border:0.4mm solid #F3E3B5; border-radius:4.5mm;
+  padding:3mm 4mm 2.4mm;
+  display:flex; flex-direction:column; justify-content:center; gap:1.8mm;
+  box-shadow:0 0.8mm 1.8mm rgba(150,110,60,.10);
+}
+.brand{
+  width:fit-content; background:#F48FB1; color:#fff;
+  font-family:'Baloo 2','Zen Maru Gothic','Noto Sans TC',sans-serif;
+  font-weight:700; font-size:7pt; letter-spacing:0.4mm;
+  padding:1mm 3mm 0.7mm; border-radius:999px;
+  box-shadow:0 0.6mm 1.4mm rgba(244,143,177,.45);
+}
+.yearline{ display:flex; align-items:flex-end; gap:3mm; line-height:1; }
+.year{
+  font-family:'Baloo 2',sans-serif; font-weight:800; font-size:44pt; color:#F48FB1;
+  letter-spacing:0.5mm;
+  text-shadow:
+    0.6mm 0 #FFFDF6,-0.6mm 0 #FFFDF6,0 0.6mm #FFFDF6,0 -0.6mm #FFFDF6,
+    0.45mm 0.45mm #FFFDF6,-0.45mm 0.45mm #FFFDF6,0.45mm -0.45mm #FFFDF6,-0.45mm -0.45mm #FFFDF6,
+    0 1.6mm 0 rgba(180,120,80,.22);
+}
+.yeartitle{ display:flex; flex-direction:column; gap:1mm; padding-bottom:1.4mm; }
+.yeartitle b{ font-size:16pt; font-weight:900; color:#8B6F47; letter-spacing:1.2mm;
+              font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; }
+.yeartitle i{ font-style:normal; font-size:6pt; font-weight:700; letter-spacing:1.6mm; color:#C9A96E; }
+.sub{ font-size:7.5pt; font-weight:700; color:#8B6F47; letter-spacing:0.3mm;
+      display:flex; align-items:center; gap:2mm;
+      font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; }
+.sub .en{ font-family:'Baloo 2',sans-serif; color:#E8524F; letter-spacing:0.6mm; }
+.star{ color:#F4B942; font-size:9pt; }
+.deco{ position:absolute; top:2.8mm; right:3.6mm; font-size:8pt; color:#F4B942;
+       letter-spacing:1.6mm; opacity:.9; }
+
+.hero{ width:100mm; flex:none; position:relative; border-radius:4.5mm; overflow:hidden;
+       background:#FFEDCB; border:1.1mm solid #FFFDF6;
+       box-shadow:0 0.8mm 1.8mm rgba(150,110,60,.12); }
+.hero svg{ display:block; width:100%; height:100%; }
+
+/* ================= 12 months ================= */
+.months{ flex:1; min-height:0; display:grid;
+         grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(3,1fr);
+         gap:2.4mm; margin:2.4mm 0; }
+.month{
+  background:#FFFDF6; border:0.4mm solid #F3E3B5; border-radius:3.5mm;
+  padding:1.5mm 2mm 1.1mm; box-shadow:0 0.6mm 1.4mm rgba(150,110,60,.08);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.month h2{ display:flex; align-items:center; justify-content:space-between;
+           border-radius:2.4mm; padding:0.5mm 2.2mm; margin-bottom:1.1mm; }
+.month h2 .cn{ font-family:'Zen Maru Gothic','Noto Sans TC',sans-serif;
+               font-weight:900; font-size:9pt; color:#8B6F47; }
+.month h2 .en{ font-family:'Baloo 2',sans-serif; font-weight:700; font-size:5.6pt;
+               letter-spacing:0.7mm; color:#A98A5B; }
+.tint-pink{ background:#FFE1EC; } .tint-lemon{ background:#FFF0C2; }
+.tint-mint{ background:#DCF3E3; } .tint-sky{ background:#DCEEF8; }
+
+.month table{ width:100%; height:100%; border-collapse:collapse; table-layout:fixed; }
+.month thead th{ font-family:'Zen Maru Gothic','Noto Sans TC',sans-serif;
+                 font-weight:700; font-size:6.5pt; color:#C4A770; padding:0.25mm 0; }
+.month thead th.wk{ color:#E8524F; }
+.month thead th.wk2{ color:#8FB3DE; }
+.month td{ text-align:center; vertical-align:middle; font-size:8pt; font-weight:700;
+           color:#7A6248; height:5.5mm; }
+.month td.sun{ color:#E8524F; font-weight:800; }
+.month td.sat{ color:#8FB3DE; font-weight:700; }
+.month td.hol span{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:5.4mm; height:5.4mm; border-radius:50%;
+  background:#FFC9DA; color:#E8524F; font-weight:800;
+  box-shadow:inset 0 -0.5mm 0 #FFB3C9;
+}
+
+/* ================= footer ================= */
+footer{ flex:none; height:13.5mm; display:flex; align-items:center; gap:3.5mm;
+        background:#FFFDF6; border:0.4mm solid #F3E3B5; border-radius:3.5mm;
+        padding:1mm 3.5mm; box-shadow:0 0.6mm 1.4mm rgba(150,110,60,.08); }
+.legend{ flex:1; min-width:0; font-size:5.6pt; font-weight:600; line-height:1.55;
+         color:#7A6248; font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; }
+.legend .l1 b{ color:#E8524F; font-weight:800; }
+.legend .dot{ color:#F4B942; }
+.legend .note{ display:flex; justify-content:space-between; font-size:4.9pt;
+               color:#A98A5B; margin-top:0.6mm; }
+.chibi{ width:25mm; height:11mm; flex:none; border-radius:2.5mm; overflow:hidden;
+        border:0.7mm solid #FFFDF6; box-shadow:0 0.5mm 1.2mm rgba(150,110,60,.12); }
+.chibi svg{ display:block; width:100%; height:100%; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header>
+    <div class="title-card">
+      <div class="brand">ちいかわ CHIIKAWA</div>
+      <div class="yearline">
+        <div class="year">2027</div>
+        <div class="yeartitle"><b>年曆卡</b><i>CALENDAR</i></div>
+      </div>
+      <div class="sub"><span class="star">✦</span>香港公眾假期 <span class="en">HONG KONG PUBLIC HOLIDAYS</span> <span class="star">✦</span></div>
+      <div class="deco">✦ ✧ ✦</div>
+    </div>
+    <div class="hero">
+      <svg viewBox="0 0 1000 420" role="img" aria-label="吉伊卡哇、小八貓同兔兔慶祝新年">
+        <rect width="1000" height="420" fill="#FFEDCB"/>
+        <circle cx="500" cy="230" r="165" fill="#FFE3AE" opacity="0.5"/>
+        <circle cx="160" cy="88" r="70" fill="#FCD9E6" opacity="0.5"/>
+        <circle cx="880" cy="78" r="55" fill="#D9EDF8" opacity="0.55"/>
+
+        <!-- 地面影子 -->
+        <ellipse cx="100" cy="350" rx="55" ry="9" fill="#E8CF9C" opacity="0.55"/>
+        <ellipse cx="400" cy="352" rx="52" ry="9" fill="#E8CF9C" opacity="0.55"/>
+        <ellipse cx="550" cy="356" rx="55" ry="9" fill="#E8CF9C" opacity="0.55"/>
+        <ellipse cx="715" cy="352" rx="50" ry="9" fill="#E8CF9C" opacity="0.55"/>
+        <ellipse cx="875" cy="352" rx="58" ry="9" fill="#E8CF9C" opacity="0.55"/>
+
+        <!-- 門松 -->
+        <g transform="translate(100,300)">
+          <rect x="-33" y="-70" width="19" height="130" rx="9" fill="#98C380"/>
+          <rect x="14"  y="-60" width="19" height="120" rx="9" fill="#98C380"/>
+          <rect x="-10" y="-95" width="20" height="150" rx="9" fill="#7FB069"/>
+          <path d="M -33 -40 h 19 M 14 -30 h 19 M -10 -55 h 20 M -10 -25 h 20"
+                stroke="#6EA25B" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="0" cy="48" rx="52" ry="14" fill="#EFD9A8"/>
+          <rect x="-38" y="8" width="76" height="16" rx="8" fill="#E8C98A"/>
+          <path d="M -30 12 h 60 M -30 20 h 60" stroke="#D9AE63" stroke-width="2" stroke-linecap="round"/>
+        </g>
+
+        <!-- 鏡餅 -->
+        <g transform="translate(875,300)" stroke="#CBB387" stroke-width="2.5">
+          <ellipse cx="0" cy="28" rx="50" ry="24" fill="#FDF6E9"/>
+          <ellipse cx="0" cy="-2" rx="33" ry="17" fill="#FBF2DF"/>
+          <circle cx="0" cy="-22" r="12" fill="#F5A25D" stroke="#C77F45"/>
+          <circle cx="-4" cy="-26" r="3.2" fill="#FDC38A" opacity="0.85" stroke="none"/>
+          <ellipse cx="8" cy="-34" rx="7" ry="3.5" fill="#7FB069" transform="rotate(24 8 -34)" stroke="#5E8F55" stroke-width="2"/>
+        </g>
+
+        <!-- 吉伊卡哇 Chiikawa -->
+        <g transform="translate(400,245)" stroke="#8C6E55" stroke-width="3">
+          <circle cx="-26" cy="-52" r="12" fill="#FFFDF2"/>
+          <circle cx="26"  cy="-52" r="12" fill="#FFFDF2"/>
+          <circle cx="0"  cy="-6" r="54" fill="#FFFDF2"/>
+          <ellipse cx="0" cy="58" rx="34" ry="30" fill="#FFFDF2"/>
+          <circle cx="-38" cy="48" r="10" fill="#FFFDF2"/>
+          <circle cx="38"  cy="48" r="10" fill="#FFFDF2"/>
+          <ellipse cx="-15" cy="88" rx="12" ry="8" fill="#FFFDF2"/>
+          <ellipse cx="15"  cy="88" rx="12" ry="8" fill="#FFFDF2"/>
+          <g stroke="none">
+            <circle cx="-17" cy="-8" r="4.8" fill="#4A3A2A"/>
+            <circle cx="17"  cy="-8" r="4.8" fill="#4A3A2A"/>
+            <ellipse cx="-35" cy="7" rx="10" ry="7" fill="#F8B7C8"/>
+            <ellipse cx="35"  cy="7" rx="10" ry="7" fill="#F8B7C8"/>
+            <ellipse cx="0" cy="17" rx="5.5" ry="7" fill="#4A3A2A"/>
+          </g>
+        </g>
+
+        <!-- 小八貓 Hachiware -->
+        <g transform="translate(555,245)" stroke="#8C6E55" stroke-width="3">
+          <circle cx="0" cy="0" r="54" fill="#FDFDF8"/>
+          <path d="M -54 -10 A 54 54 0 0 1 54 -10 Q 38 8 20 4 Q 8 0 0 -12 Q -8 0 -20 4 Q -38 8 -54 -10 Z"
+                fill="#9BB0CF"/>
+          <circle cx="-34" cy="-50" r="11" fill="#FDFDF8"/>
+          <circle cx="34"  cy="-50" r="11" fill="#FDFDF8"/>
+          <ellipse cx="0" cy="62" rx="36" ry="32" fill="#FDFDF8"/>
+          <circle cx="-40" cy="54" r="10" fill="#FDFDF8"/>
+          <circle cx="40"  cy="54" r="10" fill="#FDFDF8"/>
+          <ellipse cx="-16" cy="94" rx="12" ry="8" fill="#FDFDF8"/>
+          <ellipse cx="16"  cy="94" rx="12" ry="8" fill="#FDFDF8"/>
+          <g stroke="none">
+            <circle cx="-17" cy="10" r="4.8" fill="#4A3A2A"/>
+            <circle cx="17"  cy="10" r="4.8" fill="#4A3A2A"/>
+            <ellipse cx="-37" cy="22" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <ellipse cx="37"  cy="22" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <path d="M -11 16 A 11 10 0 0 0 11 16 Z" fill="#7A4A3A"/>
+            <path d="M -6 20 A 6 4 0 0 0 6 20 Z" fill="#E5968F"/>
+          </g>
+        </g>
+
+        <!-- 兔兔 Usagi -->
+        <g transform="translate(725,238)" stroke="#8C6E55" stroke-width="3">
+          <ellipse cx="-30" cy="-92" rx="12" ry="40" fill="#FFFDF2" transform="rotate(-10 -30 -92)"/>
+          <ellipse cx="30"  cy="-92" rx="12" ry="40" fill="#FFFDF2" transform="rotate(10 30 -92)"/>
+          <ellipse cx="-30" cy="-86" rx="5.5" ry="30" fill="#F8C8D4" transform="rotate(-10 -30 -92)" stroke="none"/>
+          <ellipse cx="30"  cy="-86" rx="5.5" ry="30" fill="#F8C8D4" transform="rotate(10 30 -92)" stroke="none"/>
+          <circle cx="0" cy="-10" r="50" fill="#FFFDF2"/>
+          <ellipse cx="0" cy="54" rx="33" ry="28" fill="#FFFDF2"/>
+          <ellipse cx="-46" cy="22" rx="9" ry="15" fill="#FFFDF2" transform="rotate(-40 -46 22)"/>
+          <ellipse cx="46"  cy="22" rx="9" ry="15" fill="#FFFDF2" transform="rotate(40 46 22)"/>
+          <ellipse cx="-15" cy="84" rx="11" ry="7.5" fill="#FFFDF2"/>
+          <ellipse cx="15"  cy="84" rx="11" ry="7.5" fill="#FFFDF2"/>
+          <g stroke="none">
+            <circle cx="-16" cy="-14" r="4.8" fill="#4A3A2A"/>
+            <circle cx="16"  cy="-14" r="4.8" fill="#4A3A2A"/>
+            <ellipse cx="-36" cy="-2" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <ellipse cx="36"  cy="-2" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <path d="M -15 4 A 15 13 0 0 0 15 4 Z" fill="#7A4A3A"/>
+            <path d="M -7 12 A 7 5 0 0 0 7 12 Z" fill="#E5968F"/>
+          </g>
+        </g>
+
+        <!-- 繽紛裝飾 -->
+        <path transform="translate(250,80) rotate(15)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F27BA6" opacity="0.9"/>
+        <path transform="translate(330,150) scale(0.85)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F4B942"/>
+        <path transform="translate(630,70) rotate(20) scale(1.1)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#8CC5DE"/>
+        <path transform="translate(700,118) scale(0.8)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F4B942"/>
+        <path transform="translate(850,56) rotate(-10) scale(0.95)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F27BA6"/>
+        <path transform="translate(165,190) scale(0.8)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#98D3AC"/>
+        <path transform="translate(925,185) rotate(12)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#98D3AC"/>
+        <path transform="translate(505,52) scale(0.7)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F27BA6"/>
+        <circle cx="300" cy="40" r="6" fill="#F4B942" opacity="0.85"/>
+        <circle cx="600" cy="35" r="5" fill="#F27BA6" opacity="0.8"/>
+        <circle cx="780" cy="112" r="5" fill="#98D3AC" opacity="0.85"/>
+        <circle cx="62" cy="152" r="6" fill="#F8C8D4"/>
+        <circle cx="950" cy="120" r="5" fill="#F4B942" opacity="0.9"/>
+        <circle cx="430" cy="64" r="5" fill="#8CC5DE" opacity="0.8"/>
+        <g transform="translate(215,300) rotate(-15)" fill="#F2C4CE" opacity="0.9">
+          <ellipse cx="0" cy="5" rx="8" ry="6"/>
+          <circle cx="-6.5" cy="-4" r="3"/><circle cx="0" cy="-7.5" r="3"/><circle cx="6.5" cy="-4" r="3"/>
+        </g>
+        <g transform="translate(950,330) rotate(20)" fill="#F8C8D4" opacity="0.9">
+          <ellipse cx="0" cy="5" rx="8" ry="6"/>
+          <circle cx="-6.5" cy="-4" r="3"/><circle cx="0" cy="-7.5" r="3"/><circle cx="6.5" cy="-4" r="3"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <main class="months" id="months"></main>
+
+  <footer>
+    <div class="legend">
+      <div class="l1"><b>公眾假期：</b>1月1日 元旦 <span class="dot">✦</span> 2月6日 年初一・8日 年初三・9日 年初四（7日 年初二適逢星期日） <span class="dot">✦</span> 3月26日 耶穌受難節・27日 翌日・29日 復活節星期一 <span class="dot">✦</span> 4月5日 清明節 <span class="dot">✦</span> 5月1日 勞動節・13日 佛誕</div>
+      <div class="l1">6月9日 端午節 <span class="dot">✦</span> 7月1日 回歸紀念日 <span class="dot">✦</span> 9月16日 中秋節翌日 <span class="dot">✦</span> 10月1日 國慶日・8日 重陽節 <span class="dot">✦</span> 12月25日 聖誕節・27日 聖誕節後第一個周日</div>
+      <div class="note"><span>紅字＋粉紅圓點＝公眾假期 ・ 星期日皆為假期</span><span>非官方粉絲創作 Fan-made ・ 僅供個人使用 ・ © CHIIKAWA / NAGANO</span></div>
+    </div>
+    <div class="chibi">
+      <svg viewBox="0 0 500 220" role="img" aria-label="三隻角色瞓緊覺">
+        <rect width="500" height="220" fill="#FFEDCB"/>
+        <circle cx="250" cy="120" r="92" fill="#FFE3AE" opacity="0.5"/>
+
+        <ellipse cx="90" cy="196" rx="46" ry="7" fill="#E8CF9C" opacity="0.5"/>
+        <ellipse cx="250" cy="198" rx="48" ry="7" fill="#E8CF9C" opacity="0.5"/>
+        <ellipse cx="415" cy="194" rx="44" ry="7" fill="#E8CF9C" opacity="0.5"/>
+
+        <!-- 吉伊卡哇 瞓覺 -->
+        <g transform="translate(90,128) rotate(-8)" stroke="#8C6E55" stroke-width="3">
+          <circle cx="-26" cy="-52" r="12" fill="#FFFDF2"/>
+          <circle cx="26"  cy="-52" r="12" fill="#FFFDF2"/>
+          <circle cx="0" cy="0" r="54" fill="#FFFDF2"/>
+          <g stroke="none">
+            <path d="M -24 -2 Q -16 4 -8 -2 M 8 -2 Q 16 4 24 -2" fill="none" stroke="#4A3A2A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-36" cy="12" rx="10" ry="7" fill="#F8B7C8"/>
+            <ellipse cx="36"  cy="12" rx="10" ry="7" fill="#F8B7C8"/>
+            <path d="M -6 22 Q 0 28 6 22" fill="none" stroke="#4A3A2A" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- 小八貓 瞓覺 -->
+        <g transform="translate(250,130) rotate(6)" stroke="#8C6E55" stroke-width="3">
+          <circle cx="0" cy="0" r="56" fill="#FDFDF8"/>
+          <path d="M -56 -10 A 56 56 0 0 1 56 -10 Q 39 8 21 4 Q 8 0 0 -12 Q -8 0 -21 4 Q -39 8 -56 -10 Z" fill="#9BB0CF"/>
+          <circle cx="-35" cy="-52" r="11" fill="#FDFDF8"/>
+          <circle cx="35"  cy="-52" r="11" fill="#FDFDF8"/>
+          <g stroke="none">
+            <path d="M -24 4 Q -16 10 -8 4 M 8 4 Q 16 10 24 4" fill="none" stroke="#4A3A2A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-38" cy="24" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <ellipse cx="38"  cy="24" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <path d="M -6 30 Q 0 35 6 30" fill="none" stroke="#4A3A2A" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <!-- 兔兔 瞓覺 -->
+        <g transform="translate(415,118) rotate(-4)" stroke="#8C6E55" stroke-width="3">
+          <ellipse cx="-30" cy="-78" rx="11" ry="30" fill="#FFFDF2" transform="rotate(-10 -30 -78)"/>
+          <ellipse cx="30"  cy="-78" rx="11" ry="30" fill="#FFFDF2" transform="rotate(10 30 -78)"/>
+          <ellipse cx="-30" cy="-73" rx="5" ry="21" fill="#F8C8D4" transform="rotate(-10 -30 -78)" stroke="none"/>
+          <ellipse cx="30"  cy="-73" rx="5" ry="21" fill="#F8C8D4" transform="rotate(10 30 -78)" stroke="none"/>
+          <circle cx="0" cy="-4" r="52" fill="#FFFDF2"/>
+          <g stroke="none">
+            <path d="M -22 -8 Q -14 -2 -6 -8 M 6 -8 Q 14 -2 22 -8" fill="none" stroke="#4A3A2A" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="-38" cy="6" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <ellipse cx="38"  cy="6" rx="9" ry="6.5" fill="#F8B7C8"/>
+            <path d="M -7 12 Q 0 18 7 12" fill="none" stroke="#4A3A2A" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </g>
+
+        <text x="352" y="58" transform="rotate(10 352 58)" font-size="30" font-weight="700"
+              fill="#C9A96E" font-family="'Baloo 2','Noto Sans TC',sans-serif">z z Z</text>
+        <path transform="translate(60,50) scale(0.8)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F4B942"/>
+        <path transform="translate(190,42) scale(0.7) rotate(15)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#F27BA6"/>
+        <path transform="translate(310,160) scale(0.6)" d="M0,-10 Q2,-2 10,0 Q2,2 0,10 Q-2,2 -10,0 Q-2,-2 0,-10 Z" fill="#8CC5DE"/>
+        <circle cx="145" cy="70" r="5" fill="#F8C8D4"/>
+        <circle cx="470" cy="150" r="5" fill="#F4B942" opacity="0.9"/>
+      </svg>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* 2027 香港公眾假期（政府官方名單核實） */
+const HOLIDAYS = {
+  '1-1':'元旦',
+  '2-6':'年初一','2-7':'年初二','2-8':'年初三','2-9':'年初四',
+  '3-26':'耶穌受難節','3-27':'耶穌受難節翌日','3-29':'復活節星期一',
+  '4-5':'清明節','5-1':'勞動節','5-13':'佛誕','6-9':'端午節',
+  '7-1':'香港特別行政區成立紀念日','9-16':'中秋節翌日','10-1':'國慶日',
+  '10-8':'重陽節','12-25':'聖誕節','12-27':'聖誕節後第一個周日'
+};
+const CN = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const EN = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const TINT = ['pink','lemon','mint','sky'];
+
+function buildRows(m){
+  const first = new Date(2027, m, 1);
+  const days  = new Date(2027, m + 1, 0).getDate();
+  const tds = [];
+  for (let i = 0; i < first.getDay(); i++) tds.push('<td class="blank"></td>');
+  for (let d = 1; d <= days; d++){
+    const dow = (first.getDay() + d - 1) % 7;
+    if (HOLIDAYS[(m + 1) + '-' + d])
+      tds.push('<td class="hol"><span>' + d + '</span></td>');
+    else if (dow === 0) tds.push('<td class="sun">' + d + '</td>');
+    else if (dow === 6) tds.push('<td class="sat">' + d + '</td>');
+    else tds.push('<td>' + d + '</td>');
+  }
+  while (tds.length % 7) tds.push('<td class="blank"></td>');
+  let rows = '';
+  for (let r = 0; r < tds.length / 7; r++)
+    rows += '<tr>' + tds.slice(r * 7, r * 7 + 7).join('') + '</tr>';
+  return rows;
+}
+
+document.getElementById('months').innerHTML = CN.map(function(cn, m){
+  return '<section class="month">' +
+    '<h2 class="tint-' + TINT[m % 4] + '">' +
+      '<span class="cn">' + cn + '月</span><span class="en">' + EN[m] + '</span>' +
+    '</h2>' +
+    '<table>' +
+      '<thead><tr><th class="wk">日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th class="wk2">六</th></tr></thead>' +
+      '<tbody>' + buildRows(m) + '</tbody>' +
+    '</table>' +
+  '</section>';
+}).join('');
+</script>
+</body>
+</html>

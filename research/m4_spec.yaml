@@ -1,0 +1,112 @@
+# M4 spec - beam search + walk-forward selection. Pre-registered, sha256-locked.
+# HARD PROTECTIONS: test window 2020+ and the 3y headline slice are NOT touched in M4.
+# One single final evaluation run happens later, on explicit order, exactly once.
+
+version: 1.0.0
+locked_at_utc: "2026-11-19"
+
+search_space:
+  entries: all 17 primary registry conditions
+  filters: all 18 secondary registry conditions, AND logic, 0..3 per combo
+  max_conditions: 4          # entry + up to 3 filters
+  beam_width: 8              # per bucket, per level
+  beam_levels: 4             # base (no filter) -> +1 -> +2 -> +3 filters
+  direction: intrinsic per entry id (table below); long_flat mode = long entries only,
+             long_short mode = both directions eligible
+  entry_direction:
+    ma10_20_cross_up: long
+    ma10_20_cross_down: short
+    ma10_20_state_up: long
+    ma20_50_cross_up: long
+    ma20_50_cross_down: short
+    ma20_50_state_up: long
+    rsi9_cross_below_30: long
+    rsi9_cross_above_70: short
+    rsi9_state_below_30: long
+    rsi9_state_above_70: short
+    macd_cross_up: long
+    macd_cross_down: short
+    macd_state_up: long
+    bb_meanrev_long: long
+    bb_meanrev_short: short
+    bb_squeeze_long: long
+    bb_squeeze_short: short
+  entry_semantics: >
+    cross-type ids fire as events; state-type ids trigger on every state day
+    (skip-while-in-position applies) - distinct from crosses, not duplicates.
+  opposite_exit_pair:
+    ma10_20_cross_up: ma10_20_cross_down
+    ma10_20_state_up: ma10_20_cross_down
+    ma20_50_cross_up: ma20_50_cross_down
+    ma20_50_state_up: ma20_50_cross_down
+    rsi9_cross_below_30: rsi9_cross_above_70
+    rsi9_state_below_30: rsi9_cross_above_70
+    macd_cross_up: macd_cross_down
+    macd_state_up: macd_cross_down
+    bb_meanrev_long: bb_meanrev_short
+    bb_squeeze_long: bb_squeeze_short
+    ma10_20_cross_down: ma10_20_cross_up
+    ma20_50_cross_down: ma20_50_cross_up
+    rsi9_cross_above_70: rsi9_cross_below_30
+    rsi9_state_above_70: rsi9_cross_below_30
+    macd_cross_down: macd_cross_up
+    bb_meanrev_short: bb_meanrev_long
+    bb_squeeze_short: bb_squeeze_long
+  exit_rules:
+    fixed_horizons: {S1: [3, 5, 10], S2: [20, 60], S3: [120], L: [250]}
+    opposite:
+      note: paired opposite trigger at close t, exit executed t+1
+    atr_trail:
+      k_grid: [2.0, 3.0]
+      note: ATR14 pct trailing, checked from the day after entry
+    caps: {S1: 10, S2: 60, S3: 120, L: 250}   # opposite/atr hard cap = bucket max
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
+  long_leg: >
+    2800.HK adjusted close/open where available (2008+); pre-2008 folds use the
+    ^HSI series as a research proxy, disclosed. Short leg is always the §9
+    mechanistic -1x on ^HSI. Blended at the day level, documented in m4-report.
+  cost: {side_baseline: 0.001, short_fee_wf_default: 0.025}
+
+walk_forward:
+  val_years: "1995..2019"      # 25 folds, all strictly before the test window
+  train_len_years: 5
+  purge_days: 250
+  fold_note: >
+    Candidates have no fitted parameters (fully pre-registered), so train windows
+    are reported for protocol completeness; purge is kept for compliance and any
+    future re-fit. Entries are restricted to the fold's val year; trades truncate
+    at the fold end (no val metric ever reads a day beyond 2019-12-31).
+  fixed_val_window: "2015..2019"   # reported as a robustness sub-metric
+
+selection:
+  metric: wf_val_sharpe_annualized     # union of all fold daily returns
+  tie_break: [profit_factor, lower_maxdd]
+  constraints:
+    maxdd: {S1: 0.15, S2: 0.15, S3: 0.15, L: 0.25}
+    min_trades: {S1: 100, S2: 100, S3: 100, L: 30}   # validation-basis
+    min_trades_fixed_val: 0            # reported, not gated
+  top_k: 3                             # per bucket x mode
+  null_result: >
+    If fewer than 3 candidates pass constraints for a bucket x mode, remaining
+    slots are filled with the descriptive best FAILING candidates, each labelled
+    with the failed constraint; if zero pass, the slot is a labelled null.
+  deflated_sharpe:
+    formula: bailey_lopez_de_prado_compact
+    n_trials: total_attempt_count (every evaluated candidate, beam path included)
+    sr_std_source: pooled std of DAILY val Sharpe across all attempts
+    gate: dsr_p_gt_0.95    # reported + flagged on every selected candidate
+    note: DSR is a reported diagnostic; hard gates remain maxDD and trade counts.
+
+batteries:          # top-3 per bucket x mode only; validation basis only
+  cost_side_pct: [0.05, 0.1, 0.15, 0.2, 0.3]
+  short_fee_annual_anchors: [0.010, 0.025, 0.030]   # short candidates only
+  exec_sensitivity: S1_open_vs_close
+  plateau:
+    families: [macd, bb]
+    rule: all registry grid variants' val_sharpe > 0 AND median >= 0.5 x default
+    locked_families_note: RSI9 and MA pairs are user-locked; no plateau grid by design.
+
+protections:
+  test_window: "2020-01-01.."    # FORBIDDEN in M4; single final evaluation later
+  headline_slice: not run in M4   # strategy cards keep the 3y column empty
+  no_iteration_on_test: true
