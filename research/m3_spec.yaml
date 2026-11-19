@@ -1,0 +1,47 @@
+# M3 event-study spec - pre-registered and sha256-locked (m3_spec.lock.json + tests).
+# Descriptive edge study ONLY: no model selection, no beam, test window untouched.
+
+version: 1.0.0
+locked_at_utc: "2026-11-19"
+
+horizons: [3, 5, 10, 20, 60, 120, 250]
+
+methods:
+  overlap_max_days: 60          # h < 60 -> overlapping windows, OLS + NW-HAC (maxlags = h)
+  nw_lags_rule: maxlags_eq_h
+  long_horizon: non_overlap_greedy_events_vs_fixed_stride_grid   # h >= 60
+  long_baseline: fixed_stride_grid_every_h_days
+  long_test: welch_two_sample
+edge_convention: mean_forward_return_given_condition_minus_unconditional_mean
+  # (NW path reports the OLS dummy group-difference too, for inference transparency)
+
+fdr:
+  method: benjamini_hochberg
+  family: all_condition_x_horizon_primary_run   # 35 conditions x 7 horizons = 245 tests
+  alpha: 0.05
+
+subperiods:   # locked NOW per M3 order; decade-aligned, mechanically defined
+  - {label: era1, start: "1987-01-01", end: "1996-12-31"}
+  - {label: era2, start: "1997-01-01", end: "2006-12-31"}
+  - {label: era3, start: "2007-01-01", end: "2016-12-31"}
+  - {label: era4, start: "2017-01-01", end: "2026-12-31"}
+
+stability:     # plan §4: four sub-periods same sign + >=2 significant
+  min_subperiod_events: 5      # fewer -> era marked NA, breaks stability
+  same_sign_required: all_four_eras
+  min_significant_eras: 2
+  significance: p_lt_0.05
+
+exclusions:
+  manual_flags: ["1989-06-05"]   # M2 ruling D: bad print, never hand-patched
+  rule: drop_any_sample_row_whose_window_t_to_t_plus_h_contains_a_flagged_date
+  sensitivity: full rerun without the exclusion; report edge+t side by side
+
+gate:      # M1 ruling C, locked in registry v2.0.0 data_gates; enforced here
+  rule: abs_yf_minus_sina_over_sina_gt_50bp_use_sina_close
+  log_file: report/gate-log.jsonl
+  coverage_note: sina starts 2013-08; pre-2013 single-source (disclosed, M1 ruling D)
+
+sample:
+  partial_bar_cutoff: "2026-11-19"   # M1 finding: pre-close intraday bar excluded
+  warmup: per-condition from registry (hard clip already in features.conditions)

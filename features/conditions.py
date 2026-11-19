@@ -194,6 +194,8 @@ def build_condition(entry: dict, close: pd.Series, high=None, low=None) -> pd.Se
                     "cci_state_above", "wr_state_below", "wr_state_above",
                     "atr_pct_expanding_above", "atr_pct_expanding_below", "adx_state_above"):
             raise ValueError(f"kind {kind} requires real high/low series")
+    if not (close.index.equals(high.index) and close.index.equals(low.index)):
+        raise ValueError("close/high/low must share one aligned index")
     out = KINDS[kind](entry["params"], close, high, low)
     out = out.fillna(False).astype(bool)
     warmup = int(entry["warmup_days"])
