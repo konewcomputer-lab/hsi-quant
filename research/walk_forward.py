@@ -26,21 +26,26 @@ def build_blended_long_leg(close: pd.Series, hsi_open: pd.Series,
                            tr: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
     """Blended long leg per m4_spec: 2800.HK where available (2008+), index proxy before.
 
-    CRITICAL scale rule: Yahoo raw opens must be rescaled onto the adjusted-close
-    scale (open_adj = raw_open * adj_close/raw_close) so open-mode factors
-    close/open stay on ONE scale. The M4 first run mixed raw opens with adjusted
-    closes (phantom -37%/+57% days in 2008-2019); fixed and covered by tests.
+    Scale rules (locked by tests):
+    1. Yahoo raw opens rescaled onto the adjusted-close scale
+       (open_adj = raw_open * adj_close/raw_close); the M4 first run mixed raw
+       opens with adjusted closes (phantom -37%/+57% days) - fixed, tested.
+    2. ETF-missing days on the ^HSI calendar (typhoon/half sessions, e.g.
+       2025-10-24, 2026-11-18) are carried FLAT (ffill last ETF value); the ETF
+       did not trade. NEVER fall back to index scale - a fallback injects
+       x1000/x0.001 whipsaws (voided final-eval run #1).
+    3. Pre-ETF era (before 2008-01): ^HSI research proxy, disclosed.
     """
-    long_close = close.copy()
-    long_open = hsi_open.copy()
-    common = close.index.intersection(tr.index)
-    tr_factor = (tr["adj_close"] / tr["close"]).loc[common]
-    tr_open_adj = tr["open"].loc[common] * tr_factor
-    bad = ~(tr_open_adj > 0)  # M1 finding: 19 dirty zero-open rows in 2800.HK
-    if bad.any():
-        tr_open_adj[bad] = tr["adj_close"].loc[bad.index]
-    long_close.loc[common] = tr["adj_close"].loc[common].to_numpy()
-    long_open.loc[common] = tr_open_adj.to_numpy()
+    adj_close = tr["adj_close"].reindex(close.index)
+    raw_close = tr["close"].reindex(close.index)
+    factor = adj_close / raw_close
+    open_adj = tr["open"].reindex(close.index) * factor
+    bad = ~(open_adj > 0)  # M1 finding: dirty zero-open rows in 2800.HK
+    open_adj[bad] = adj_close[bad]
+    open_adj = open_adj.ffill()
+    adj_close = adj_close.ffill()
+    long_close = close.where(adj_close.isna(), adj_close)
+    long_open = hsi_open.where(open_adj.isna(), open_adj)
     return long_close, long_open
 
 
@@ -125,9 +130,36 @@ def _aggregate(rets: list, helds: list, trades: list) -> dict:
     }
 
 
+def build_analysis_frame(m3_spec: dict) -> dict:
+    """Canonical analysis frame (identical construction to the M4 run):
+    gated close (>50bp rule), partial-bar cutoff, aligned high/low/open."""
+    from data import cache as data_cache
+    from research import event_study
+
+    hsi = data_cache.load_cache("hsi_yf")
+    ak = data_cache.load_cache("hsi_ak")
+    tr = data_cache.load_cache("tr2800_yf")
+    close, gate_rows = event_study.gated_close(
+        hsi["close"], ak["close"], gate_bp=50.0, log_path=None
+    )
+    cutoff = pd.Timestamp(m3_spec["sample"]["partial_bar_cutoff"])
+    close = close[close.index < cutoff]
+    return {
+        "close": close,
+        "high": hsi["high"][hsi.index < cutoff],
+        "low": hsi["low"][hsi.index < cutoff],
+        "hsi_open": hsi["open"][hsi.index < cutoff],
+        "tr": tr,
+        "gate_rows": gate_rows,
+    }
+
+
 def evaluate_candidate(ctx: Context, cand: dict, cost_side: float = 0.001,
                        short_fee: float = 0.025, exec_override: bool | None = None,
-                       conditions_override: dict | None = None):
+                       conditions_override: dict | None = None,
+                       folds: list | None = None):
+    """Run one candidate over WF folds (or custom folds); metrics never read a
+    day beyond the fold window (trades truncate at each fold end)."""
     """Run one candidate over all 25 WF folds; metrics never read past 2019-12-31."""
     spec = ctx.spec
     direction = spec["search_space"]["entry_direction"][cand["entry"]]
@@ -146,7 +178,7 @@ def evaluate_candidate(ctx: Context, cand: dict, cost_side: float = 0.001,
 
     rets, helds, trade_recs = [], [], []
     sub_rets, sub_trades = [], []
-    for y, lo, hi in ctx.folds:
+    for y, lo, hi in (folds if folds is not None else ctx.folds):
         r = run_strategy(
             trig_l, trig_s, long_flat,
             exit_rule=ex["exit_rule"], horizon=ex.get("horizon"), exec_open=exec_open,
@@ -355,12 +387,12 @@ def run_batteries(ctx: Context, rec: dict, registry: dict, spec: dict) -> dict:
 
 
 def _cand_from_public(rec: dict, spec: dict) -> dict:
-    ex = _exit_from_label(rec["exit"], rec["bucket"], spec)
+    ex = exit_from_label(rec["exit"], rec["bucket"], spec)
     return {"entry": rec["entry"], "bucket": rec["bucket"],
             "exit_label": rec["exit"], "exit": ex, "filters": rec["filters"]}
 
 
-def _exit_from_label(label: str, bucket: str, spec: dict) -> dict:
+def exit_from_label(label: str, bucket: str, spec: dict) -> dict:
     for lab, ex in exit_specs(spec, bucket):
         if lab == label:
             return ex

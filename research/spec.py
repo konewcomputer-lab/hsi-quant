@@ -16,6 +16,9 @@ _NAMED = {
     "m4": (Path(__file__).resolve().parent / "m4_spec.yaml",
            Path(__file__).resolve().parent / "m4_spec.lock.json",
            ("version", "search_space", "walk_forward", "selection", "batteries", "protections")),
+    "m5": (Path(__file__).resolve().parent / "m5_spec.yaml",
+           Path(__file__).resolve().parent / "m5_spec.lock.json",
+           ("version", "final_evaluation", "daily_signal", "nightly_ops")),
 }
 
 

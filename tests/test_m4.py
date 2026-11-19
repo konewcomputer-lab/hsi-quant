@@ -31,10 +31,14 @@ def _trig(idx, positions, direction="long"):
 
 def test_m4_spec_locked():
     spec = load_named("m4")
-    assert spec["version"] == "1.0.0"
+    assert spec["version"] == "1.1.0"
     assert spec["walk_forward"]["val_years"] == "1995..2019"
     assert int(spec["walk_forward"]["purge_days"]) == 250
     assert spec["protections"]["no_iteration_on_test"] is True
+    # v1.1 only pre-registers the future DSR convention; this round's gate is frozen
+    assert "future_revisions_v1_1" in spec
+    assert spec["future_revisions_v1_1"]["dsr_sigma_source_next_round"] == "per_bucket_pool"
+    assert "no post-hoc gate relaxation" in spec["future_revisions_v1_1"]["forbidden_now"]
     assert verify_named_lock("m4") == []
 
 
@@ -152,6 +156,29 @@ def test_blended_long_leg_preserves_intraday_ratio_on_synthetic():
     long_close, long_open = build_blended_long_leg(close, hsi_open, tr)
     expected = tr["open"] / tr["close"]  # intraday ratio preserved on adj scale
     pd.testing.assert_series_equal(long_open / long_close, expected)
+
+
+def test_blended_carries_flat_on_etf_missing_days():
+    from research.walk_forward import build_blended_long_leg
+
+    idx = pd.date_range("2024-01-01", periods=6, freq="D")
+    close = pd.Series([100.0, 101.0, 102.0, 103.0, 104.0, 105.0], index=idx)
+    hsi_open = close * 0.995
+    tr_idx = idx[[0, 1, 2, 4, 5]]  # day 3: ^HSI bar exists, ETF bar missing
+    tr = pd.DataFrame(
+        {
+            "open": [10.0, 10.2, 10.4, 10.8, 11.0],
+            "close": [10.5, 10.7, 10.9, 11.3, 11.5],
+            "adj_close": [9.0, 9.2, 9.4, 9.8, 10.0],
+        },
+        index=tr_idx,
+    )
+    long_close, long_open = build_blended_long_leg(close, hsi_open, tr)
+    # ETF-missing day carries the previous ETF value FLAT (never index scale)
+    assert long_close.iloc[3] == pytest.approx(long_close.iloc[2])
+    assert long_open.iloc[3] == pytest.approx(long_open.iloc[2])
+    # regression for the voided final-eval run #1: no x1000/x0.001 whipsaws
+    assert float(long_close.pct_change().abs().max()) < 0.10
 
 
 def test_fold_windows_all_before_test():

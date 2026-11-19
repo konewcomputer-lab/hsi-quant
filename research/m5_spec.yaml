@@ -1,0 +1,49 @@
+# M5 spec - final evaluation (test-once) + daily shadow signal + nightly ops.
+# Pre-registered, sha256-locked. The final evaluation is THE single run that
+# consumes the test window; no re-search, no iteration, results as-is.
+
+version: 1.0.0
+locked_at_utc: "2026-11-19"
+
+final_evaluation:
+  allowed_runs: 1
+  consumption_record: report/final-eval.json (spec file stays locked and unedited)
+  candidates_source: >
+    report/m4-candidates.json selected blocks, long_flat lists (long_short lists
+    are identical - no short candidate qualified anywhere).
+  candidate_set: >
+    L flagged top-3 (passing constraints, DSR flag-fail) + S1/S2/S3
+    descriptive top-3 (constraint-fail, reference only).
+  windows:
+    test_full: "2020-01-01 .. series end (partial bar cutoff 2026-11-19 excluded)"
+    headline_3y: "2023-11-17 .. 2026-11-17"   # matches m1b for comparability
+  benchmarks: [hsi_buyhold, tr2800_adj_buyhold]
+  cost_side: 0.001
+  short_fee_annual: 0.025    # not exercised: all selected candidates are long
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
+  long_leg: blended per m4_spec (2800 adjusted scale; 2020+ fully 2800-covered)
+  rules:
+    - single run, results as-is, no re-search, no gate relaxation
+    - LOW-CONF labels applied when test-window trades < validation floor
+    - nothing here promotes any candidate out of FLAGGED/NULL status
+
+daily_signal:
+  mode: dry_run_shadow_only
+  rationale: >
+    Executive conclusion of the round: NO deployable robust strategy. The signal
+    script therefore publishes nothing tradeable; it shadows the L flagged top-3
+    in dry-run so kill-switch behaviour is observable from day one.
+  monitored_candidates: L flagged top-3 (from m4-candidates.json)
+  replay_window_days: 250
+  output_fields: [candidate, position_open, entry_trigger_today, exit_trigger_today,
+                 recent_trades, kill_switch_status, generated_utc]
+  kill_switch:                # pre-registered; halt = stop signals + report, manual restart only
+    consecutive_losing_trades: 5
+    rolling_maxdd_breach: candidate_wf_maxdd_times_1.5
+    data_gate_failures: any_integrity_check_failure_or_gt3_gate_rows_in_refresh
+    restart: manual_only_qoder_review
+
+nightly_ops:
+  steps: [update_data, cache_verify, integrity_recheck, signal_dryrun, git_commit]
+  git_push: only_if_remote_configured
+  cron_note: scheduling deferred to Qoder review (intended HKT 22:00 local)

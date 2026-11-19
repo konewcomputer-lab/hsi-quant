@@ -31,5 +31,6 @@ uv run python -m ops.m1_integrity    # 生成 report/m1-integrity.json
 - M1b 3 年窗口主指標基線回測（用戶指示 2026-11-19）→ 見 `m1b-3yr-baseline.md`（commit `e311304`）
 - M2 條件庫＋預註冊 registry（主副分層、sha256 鎖、no-lookahead 電池、v1.2 成本 anchors）→ 見 `m2-report.md`
 - M3 全歷史 event study（245 tests：NW-HAC／非重疊＋FDR＋四子期；1 個 BH 倖存、0 個穩定）→ 見 `m3-report.md`
-- M4 beam search＋WF 揀模（1,955 attempts；S1/S2/S3 null、L 17 個過約束但 DSR 全 flag-fail）→ 見 `m4-report.md`＋`report/m4-strategy-cards.md`（headline 欄留空待 final evaluation）
-- M5／final test evaluation 未開始（等下令；test 2020+ 至今零讀取）
+- M4 beam search＋WF 揀模（1,955 attempts；S1/S2/S3 null、L 17 個過約束但 DSR 全 flag-fail）→ 見 `m4-report.md`＋`report/m4-strategy-cards.md`
+- Final evaluation（test-once 已消耗：L flagged 家族 OOS 全敗）＋M5 cards 定稿／shadow 信號／夜間 ops → 見 `m5-report.md`
+- 夜間 cron 排程＋下一輪研究：待 Qoder 另令

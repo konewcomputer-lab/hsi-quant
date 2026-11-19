@@ -57,8 +57,11 @@ header{ display:flex; gap:3.5mm; height:42mm; flex:none; }
       font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; }
 .sub .en{ font-family:'Baloo 2',sans-serif; color:#E8524F; letter-spacing:0.6mm; }
 .star{ color:#F4B942; font-size:9pt; }
-.deco{ position:absolute; top:2.8mm; right:3.6mm; font-size:8pt; color:#F4B942;
-       letter-spacing:1.6mm; opacity:.9; }
+.thumb{ position:absolute; top:2.6mm; right:3.2mm; width:30mm; transform:rotate(3deg); }
+.thumb img{ display:block; width:100%; border:0.7mm solid #FFFDF6; border-radius:2mm;
+            box-shadow:0 0.6mm 1.8mm rgba(150,110,60,.20); }
+.thumb .cap{ font-size:4.6pt; text-align:center; color:#A98A5B; margin-top:0.8mm;
+             font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif; }
 
 .hero{ width:100mm; flex:none; position:relative; border-radius:4.5mm; overflow:hidden;
        background:#FFEDCB; border:1.1mm solid #FFFDF6;
@@ -125,7 +128,7 @@ footer{ flex:none; height:13.5mm; display:flex; align-items:center; gap:3.5mm;
         <div class="yeartitle"><b>年曆卡</b><i>CALENDAR</i></div>
       </div>
       <div class="sub"><span class="star">✦</span>香港公眾假期 <span class="en">HONG KONG PUBLIC HOLIDAYS</span> <span class="star">✦</span></div>
-      <div class="deco">✦ ✧ ✦</div>
+      <div class="thumb"><img src="assets/banner.jpeg" alt="CHIIKAWA official artwork"><div class="cap">✦ 官方插畫 ✦</div></div>
     </div>
     <div class="hero">
       <svg viewBox="0 0 1000 420" role="img" aria-label="吉伊卡哇、小八貓同兔兔慶祝新年">

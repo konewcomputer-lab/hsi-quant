@@ -2,8 +2,12 @@
 # HARD PROTECTIONS: test window 2020+ and the 3y headline slice are NOT touched in M4.
 # One single final evaluation run happens later, on explicit order, exactly once.
 
-version: 1.0.0
+version: 1.1.0
 locked_at_utc: "2026-11-19"
+v1_1_note: >
+  v1.1.0 adds ONLY a future pre-registration; the v1.0.0 selection results are
+  final and untouched. Relaxing the DSR gate for THIS round's results would be
+  p-hacking and is explicitly forbidden by the Qoder M4 sign-off.
 
 search_space:
   entries: all 17 primary registry conditions
@@ -107,6 +111,13 @@ batteries:          # top-3 per bucket x mode only; validation basis only
     locked_families_note: RSI9 and MA pairs are user-locked; no plateau grid by design.
 
 protections:
-  test_window: "2020-01-01.."    # FORBIDDEN in M4; single final evaluation later
-  headline_slice: not run in M4   # strategy cards keep the 3y column empty
+  test_window: "2020-01-01.."    # consumed ONCE by the ordered final evaluation
+  headline_slice: evaluated once in the final evaluation run (m5_spec)
   no_iteration_on_test: true
+
+future_revisions_v1_1:   # pre-registration for the NEXT research round ONLY
+  dsr_sigma_source_next_round: per_bucket_pool
+  note: >
+    v1.0.0 results keep the pooled-sigma DSR gate as recorded; the per-bucket
+    pool becomes the pre-registered convention only for future searches.
+  forbidden_now: no post-hoc gate relaxation on this round's results (p-hacking)
