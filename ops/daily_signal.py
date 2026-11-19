@@ -58,16 +58,28 @@ def refresh_data() -> list[str]:
 
 
 def build_context(m4: dict, m3: dict) -> Context:
-    from features.conditions import build_condition
+    from data import cache as data_cache
+    from features.cross_conditions import align_series, build_any
     from features.registry import load_registry
 
     frame = build_analysis_frame(m3)
     long_close, long_open = build_blended_long_leg(frame["close"], frame["hsi_open"], frame["tr"])
+    frames = {
+        "hsi_close": frame["close"], "hsi_open": frame["hsi_open"],
+        "hsi_high": frame["high"], "hsi_low": frame["low"],
+    }
+    for name in ("r3_gspc_yf", "r3_vix_yf", "r3_tnx_yf", "r3_dxy_yf", "r3_n225_yf"):
+        frames[name] = align_series(
+            data_cache.load_cache(name)["close"], frame["close"].index, shift=True
+        )
+    frames["r3_hsce_yf"] = align_series(
+        data_cache.load_cache("r3_hsce_yf")["close"], frame["close"].index, shift=False
+    )
     registry = load_registry()
     conditions, entry_map = {}, {}
     for tier in ("primary", "secondary"):
         for e in registry[tier]:
-            conditions[e["id"]] = build_condition(e, frame["close"], frame["high"], frame["low"])
+            conditions[e["id"]] = build_any(e, frames)
             entry_map[e["id"]] = {**e, "tier": tier}
     return Context(frame["close"], frame["hsi_open"], frame["high"], frame["low"],
                    long_open, long_close, conditions, entry_map, m4)

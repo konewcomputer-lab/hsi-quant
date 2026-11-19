@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from features.conditions import build_condition
+from features.cross_conditions import align_series, build_any
 from features.registry import load_registry
 
 
@@ -37,49 +38,76 @@ def entries():
     return [dict(e, tier=t) for t in ("primary", "secondary") for e in data[t]]
 
 
-def test_all_conditions_buildable_bool_no_nan(synthetic_ohlc, entries):
+@pytest.fixture(scope="module")
+def frames(synthetic_ohlc):
+    """Synthetic multi-source frames covering both v2 and v3 kinds."""
     close, high, low = synthetic_ohlc
+    rng = np.random.default_rng(99)
+    open_ = close * (1.0 + rng.normal(0.0, 0.002, len(close)))
+    f = {
+        "hsi_close": close, "hsi_open": open_, "hsi_high": high, "hsi_low": low,
+    }
+    ext_rng = np.random.default_rng(123)
+    for name in ("r3_gspc_yf", "r3_vix_yf", "r3_tnx_yf", "r3_dxy_yf", "r3_n225_yf"):
+        ext = pd.Series(100.0 * np.cumprod(1 + ext_rng.normal(0, 0.01, len(close))),
+                        index=close.index)
+        f[name] = align_series(ext, close.index, shift=True)
+    hsce = pd.Series(100.0 * np.cumprod(1 + ext_rng.normal(0.001, 0.008, len(close))),
+                     index=close.index)
+    f["r3_hsce_yf"] = align_series(hsce, close.index, shift=False)
+    return f
+
+
+def _build(entry, f):
+    return build_any(entry, f)
+
+
+def test_all_conditions_buildable_bool_no_nan(synthetic_ohlc, entries, frames):
     for e in entries:
-        out = build_condition(e, close, high, low)
+        out = _build(e, frames)
         assert out.dtype == bool, e["id"]
         assert not out.isna().any(), e["id"]
 
 
-def test_warmup_respected(synthetic_ohlc, entries):
-    close, high, low = synthetic_ohlc
+def test_warmup_respected(synthetic_ohlc, entries, frames):
+    close, _high, _low = synthetic_ohlc
     for e in entries:
-        out = build_condition(e, close, high, low)
+        out = _build(e, frames)
         assert not out.iloc[: e["warmup_days"]].any(), f"warmup leak: {e['id']}"
         assert len(out) == len(close)
 
 
-def test_no_lookahead_future_mutation(synthetic_ohlc, entries):
+def test_no_lookahead_future_mutation(synthetic_ohlc, entries, frames):
     """plan §3: mutating FUTURE data must leave all past condition values unchanged."""
     close, high, low = synthetic_ohlc
     k = 350
+    f2 = dict(frames)
     c2 = close.copy()
     h2 = high.copy()
     l2 = low.copy()
     c2.iloc[k + 1 :] = c2.iloc[k + 1 :] * 3.0 + 50.0
     h2.iloc[k + 1 :] = h2.iloc[k + 1 :] * 2.5 + 20.0
     l2.iloc[k + 1 :] = l2.iloc[k + 1 :] * 2.5 - 10.0
+    f2["hsi_close"], f2["hsi_high"], f2["hsi_low"] = c2, h2, l2
     for e in entries:
-        a = build_condition(e, close, high, low)
-        b = build_condition(e, c2, h2, l2)
+        a = _build(e, frames)
+        b = _build(e, f2)
         pd.testing.assert_series_equal(a.iloc[: k + 1], b.iloc[: k + 1])
 
 
-def test_no_lookahead_future_shuffle(synthetic_ohlc, entries):
+def test_no_lookahead_future_shuffle(synthetic_ohlc, entries, frames):
     """plan §3 wording: shuffle the future block -> past signals must not move."""
-    close, high, low = synthetic_ohlc
+    close, _high, _low = synthetic_ohlc
     k = 350
     rng = np.random.default_rng(7)
     perm = rng.permutation(len(close) - k - 1) + k + 1
+    f2 = dict(frames)
     c2 = close.copy()
     c2.iloc[k + 1 :] = close.iloc[perm].to_numpy()
+    f2["hsi_close"] = c2
     for e in entries:
-        a = build_condition(e, close, high, low)
-        b = build_condition(e, c2, high, low)
+        a = _build(e, frames)
+        b = _build(e, f2)
         pd.testing.assert_series_equal(a.iloc[: k + 1], b.iloc[: k + 1])
 
 

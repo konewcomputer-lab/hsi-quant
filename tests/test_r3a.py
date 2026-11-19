@@ -53,15 +53,18 @@ def test_registry_v3_proposal_structure():
     assert "gc_mom20_state_up" not in ready  # usable only from 2000-09
 
 
-def test_r3_spec_is_draft_and_unlocked():
+def test_r3_spec_is_locked_v1():
     spec = yaml.safe_load((ROOT / "research" / "r3_spec.yaml").read_text(encoding="utf-8"))
-    assert spec["status"].startswith("DRAFT - awaiting Qoder sign-off")
-    assert spec["version"] == "0.1.0-DRAFT"
-    # the whole point: no lock exists until Qoder signs off
-    assert not (ROOT / "research" / "r3_spec.lock.json").exists()
-    assert "FORWARD SHADOW ONLY" in spec["final_verdict_draft"]["method"]
-    assert spec["final_verdict_draft"]["minimum_duration_months"] == 12
-    assert spec["final_verdict_draft"]["minimum_trades_before_ruling"] == {"S": 30, "L": 10}
-    assert "2020+" in spec["validation_draft"]["hard_ban"]
-    assert "R1 selection basis" in spec["validation_draft"]["cross_round_reuse_disclosure"]
-    assert spec["search_space_draft"]["late_coverage_era_rule"] == "PENDING_QODER_CHOICE"
+    assert spec["version"] == "1.0.0"
+    assert (ROOT / "research" / "r3_spec.lock.json").exists()  # locked at sign-off
+    assert spec["era_rule"]["rule"] == "A_exclude_late_coverage"
+    assert "naked-primary" in spec["era_rule"]["rationale"]
+    assert spec["search_space"]["entries_without_opposite_exit"] == ["gap_down_reclaim_long"]
+    assert spec["search_space"]["beam_width"] == 8
+    assert len(spec["search_space"]["entry_direction"]) == 18
+    assert "FORWARD SHADOW ONLY" in spec["final_verdict"]["method"]
+    assert spec["final_verdict"]["minimum_duration_months"] == 12
+    assert spec["final_verdict"]["minimum_trades_before_ruling"] == {"S": 30, "L": 10}
+    assert spec["selection"]["deflated_sharpe"]["sigma_source"].startswith("PER-BUCKET")
+    assert "2020+" in spec["hard_ban"]
+    assert "R1 selection basis" in spec["walk_forward"]["cross_round_reuse_disclosure"]

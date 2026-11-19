@@ -3,7 +3,8 @@
 import pytest
 
 from data import short_leg
-from features.conditions import KINDS, build_condition
+from features.conditions import KINDS
+from features.cross_conditions import V3_KINDS, build_any
 from features.registry import load_registry, verify_lock
 
 
@@ -17,7 +18,7 @@ def _entries(data):
 
 
 def test_lock_file_matches(data):
-    assert data["version"] == "2.0.0"
+    assert data["version"] == "3.0.0"
     assert verify_lock() == []
 
 
@@ -28,15 +29,23 @@ def test_unique_ids(data):
 
 def test_all_kinds_implemented(data):
     for e in _entries(data):
-        assert e["kind"] in KINDS, f"unimplemented kind for {e['id']}"
+        assert e["kind"] in KINDS or e["kind"] in V3_KINDS, f"unimplemented kind for {e['id']}"
 
 
-def test_primary_is_exactly_the_user_locked_five(data):
+def test_primary_is_exactly_v3_signed_off(data):
     fams = {e["family"] for e in data["primary"]}
-    assert fams == {"trend", "momentum", "volatility"}
+    assert fams == {"trend", "momentum", "volatility", "gap_reversal"}
     ids = {e["id"] for e in data["primary"]}
     assert {"ma10_20_cross_up", "ma20_50_cross_up", "rsi9_cross_below_30",
-            "macd_cross_up", "bb_meanrev_long", "bb_squeeze_long"} <= ids
+            "macd_cross_up", "bb_meanrev_long", "bb_squeeze_long",
+            "gap_down_reclaim_long"} <= ids
+    assert len(ids) == 18
+    # era rule A: late-coverage / infeasible sources are absent entirely
+    banned = {"a50_hsi_relstr_cross_up", "ks11_mom20_state_up", "gc_mom20_state_up",
+              "cl_mom20_state_up", "hstech_hsi_ratio", "cnh_mom20_state"}
+    all_ids = ids | {e["id"] for e in data["secondary"]}
+    assert not (banned & all_ids)
+    assert len(data["secondary"]) == 26
 
 
 def test_locked_families_never_gridded(data):
@@ -46,8 +55,9 @@ def test_locked_families_never_gridded(data):
         "ma20_50_cross_up", "ma20_50_cross_down", "ma20_50_state_up",
         "rsi9_cross_below_30", "rsi9_cross_above_70",
         "rsi9_state_below_30", "rsi9_state_above_70",
+        "gap_down_reclaim_long",  # v3: params fixed by Qoder sign-off
     }
-    assert expected_locked == locked  # RSI9 + MA pairs locked, never in search grids
+    assert expected_locked == locked  # RSI9 + MA pairs + gap reclaim locked, never in grids
     for grid_id in data["plateau_checks"]:
         assert grid_id not in locked
     assert set(data["plateau_checks"]) <= {e["id"] for e in data["primary"]}
@@ -104,11 +114,20 @@ def test_every_entry_buildable_on_real_cache(data):
     import pandas as pd
 
     from data import cache as data_cache
+    from features.cross_conditions import align_series
 
     hsi = data_cache.load_cache("hsi_yf")
     close, high, low = hsi["close"], hsi["high"], hsi["low"]
+    frames = {
+        "hsi_close": close, "hsi_open": hsi["open"], "hsi_high": high, "hsi_low": low,
+    }
+    for name in ("r3_gspc_yf", "r3_vix_yf", "r3_tnx_yf", "r3_dxy_yf", "r3_n225_yf"):
+        frames[name] = align_series(data_cache.load_cache(name)["close"], close.index, shift=True)
+    frames["r3_hsce_yf"] = align_series(
+        data_cache.load_cache("r3_hsce_yf")["close"], close.index, shift=False
+    )
     for e in _entries(data):
-        out = build_condition(e, close, high, low)
+        out = build_any(e, frames)
         assert out.dtype == bool, e["id"]
         assert len(out) == len(close)
         assert isinstance(out.index, pd.DatetimeIndex)

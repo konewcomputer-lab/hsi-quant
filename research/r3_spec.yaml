@@ -1,56 +1,139 @@
-# r3_spec DRAFT - NOT LOCKED (status below). Will be sha256-locked as v1.0.0
-# BEFORE any R3b search, only after Qoder signs off this draft + the v3 registry proposal.
+# r3_spec - LOCKED v1.0.0 (Qoder R3a sign-off 2026-11-19; era rule A).
+# The search space below is frozen. Selection is WF-only; the ONLY promotion
+# path is FORWARD SHADOW (no clean historical OOS remains: R1 consumed test
+# 2020+; R2 used 2021-26 in-sample by user authorization).
 
-version: "0.1.0-DRAFT"
-status: >
-  DRAFT - awaiting Qoder sign-off. No lock file exists for this spec by design;
-  tests assert that absence. Nothing in this spec authorizes any search yet.
+version: 1.0.0
+locked_at_utc: "2026-11-19"
 
-context:
-  oos_exhausted: >
-    HSI test window 2020+ was consumed ONCE by the round-1 final evaluation;
-    2021-2026 was then used IN-SAMPLE by the user-authorized R2 free search.
-    No clean historical OOS window remains. Therefore the ONLY admissible
-    final verdict for R3 candidates is FORWARD SHADOW.
+era_rule:
+  rule: A_exclude_late_coverage
+  rationale: >
+    WF validation 1995-2019 is the only remaining credible historical evidence
+    for R3. Neutral-passthrough would let pre-2012 folds become de-facto
+    naked-primary selection, corrupting the last clean sample we have.
+    Late-coverage sources (a50 relstr, ks11/gc/cl momentum, hstech, cnh) are
+    excluded this round and deferred to future era-appropriate validation.
 
-search_space_draft:            # frozen at R3b lock time; figures here are intent
-  entries: registry v2 primary (17) + v3-proposal primaries (pending sign-off)
-  filters: registry v2 secondary (18) + v3-proposal cross-market filters
-           (pending sign-off; hstech excluded, cnh dropped - see proposal file)
+search_space:
+  entries: all 18 primary registry v3.0.0 conditions
+  filters: all 26 secondary registry v3.0.0 conditions, AND, 0..3 per combo
   max_conditions: 4
-  buckets_horizons: {S1: [3, 5, 10], S2: [20, 60], S3: [120], L: [250]}
-  exits: fixed + opposite(cap=bucket max) + atr_trail(k in [2.0, 3.0])
-  direction: long_flat primary; long_short reported if qualifying
-  late_coverage_era_rule: PENDING_QODER_CHOICE   # proposal options A exclude / B neutral-passthrough
+  beam_width: 8
+  beam_levels: 4
+  direction: intrinsic per entry id (table below); long_flat = long entries only,
+             long_short = both directions eligible
+  entry_direction:
+    ma10_20_cross_up: long
+    ma10_20_cross_down: short
+    ma10_20_state_up: long
+    ma20_50_cross_up: long
+    ma20_50_cross_down: short
+    ma20_50_state_up: long
+    rsi9_cross_below_30: long
+    rsi9_cross_above_70: short
+    rsi9_state_below_30: long
+    rsi9_state_above_70: short
+    macd_cross_up: long
+    macd_cross_down: short
+    macd_state_up: long
+    bb_meanrev_long: long
+    bb_meanrev_short: short
+    bb_squeeze_long: long
+    bb_squeeze_short: short
+    gap_down_reclaim_long: long
+  opposite_exit_pair:
+    ma10_20_cross_up: ma10_20_cross_down
+    ma10_20_state_up: ma10_20_cross_down
+    ma20_50_cross_up: ma20_50_cross_down
+    ma20_50_state_up: ma20_50_cross_down
+    rsi9_cross_below_30: rsi9_cross_above_70
+    rsi9_state_below_30: rsi9_cross_above_70
+    macd_cross_up: macd_cross_down
+    macd_state_up: macd_cross_down
+    bb_meanrev_long: bb_meanrev_short
+    bb_squeeze_long: bb_squeeze_short
+    ma10_20_cross_down: ma10_20_cross_up
+    ma20_50_cross_down: ma20_50_cross_up
+    rsi9_cross_above_70: rsi9_cross_below_30
+    rsi9_state_above_70: rsi9_cross_below_30
+    macd_cross_down: macd_cross_up
+    bb_meanrev_short: bb_meanrev_long
+    bb_squeeze_short: bb_squeeze_long
+  entries_without_opposite_exit: [gap_down_reclaim_long]
+  no_opposite_note: >
+    gap_down_reclaim_long has no natural paired opposite inside the frozen
+    registry; inventing one would exceed the signed-off space. Its exit grid
+    is fixed horizons + atr trails only.
+  exit_rules:
+    fixed_horizons: {S1: [3, 5, 10], S2: [20, 60], S3: [120], L: [250]}
+    opposite: {note: paired opposite trigger at close t, exit t+1}
+    atr_trail: {k_grid: [2.0, 3.0], note: ATR14 pct, checked from day after entry}
+    caps: {S1: 10, S2: 60, S3: 120, L: 250}
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
+  long_leg: blended 2800 adjusted scale + flat-carry ffill (round-1 corrected engine)
+  cost: {side_baseline: 0.001, short_fee_wf_default: 0.025}
 
-validation_draft:
-  method: walk-forward folds 1995..2019 (round-1 fold structure, purge 250d)
+alignment:
+  us_and_other_non_hk_sources: >
+    external daily bar shifted by one OWN-CALENDAR bar, then reindexed to the
+    HSI calendar with forward-fill: HSI day t reads the external close dated
+    t-1 or earlier - causal by construction, holidays included.
+  hk_listed_sources: same-day (same session as HSI).
+  sources_shift_1: [r3_gspc_yf, r3_vix_yf, r3_tnx_yf, r3_dxy_yf, r3_n225_yf]
+  sources_same_day: [r3_hsce_yf]
+
+gates:
+  hsce: >
+    >50bp close reconciliation gate applies from 2013+ (sina second source,
+    akshare); pre-2013 single-source disclosed (as with ^HSI itself).
+  us_sources: >
+    single-source Yahoo disclosed; sanity mitigation = aligned-series checks
+    (NaN/coverage assertions in the runner) instead of a second-source gate.
+  a50: excluded this round - not applicable.
+
+walk_forward:
+  val_years: "1995..2019"
+  train_len_years: 5
+  purge_days: 250
+  fold_note: identical fold machinery to round-1 (entries restricted to the
+    fold's val year; trades truncate at fold end; metrics never read past
+    2019-12-31).
+  fixed_val_window: "2015..2019"
   cross_round_reuse_disclosure: >
-    MANDATORY DISCLOSURE: the 1995-2019 validation years were already the R1
-    selection basis (the L flagged family was chosen there). Reusing them for
-    R3 selection weakens any "fresh validation" claim. Mitigations pre-set:
-    (1) per-bucket DSR sigma (m4_spec v1.1 path, first application);
-    (2) identical hard constraints as R1; (3) candidates surviving selection
-    are NOT promoted - they only earn a forward-shadow slot.
-  hard_ban: >
-    R3 candidates must NEVER be performance-evaluated on historical 2020+ HSI
-    data, in-sample or otherwise. No exception in R3. Violation voids the round.
+    MANDATORY: these validation years were already the R1 selection basis.
+    Reusing them weakens any fresh-validation claim; mitigations are the
+    per-bucket DSR gate below, identical hard constraints, and the rule that
+    selection only earns a forward-shadow slot - never a promotion.
 
-final_verdict_draft:
+selection:
+  metric: wf_val_sharpe_annualized
+  tie_break: [profit_factor, lower_maxdd]
+  constraints:
+    maxdd: {S1: 0.15, S2: 0.15, S3: 0.15, L: 0.25}
+    min_trades: {S1: 100, S2: 100, S3: 100, L: 30}
+  top_k: 3
+  deflated_sharpe:
+    formula: bailey_lopez_de_prado_compact
+    n_trials: total_attempt_count (all recorded)
+    sigma_source: PER-BUCKET pool (first application; m4_spec v1.1 path)
+    gate: dsr_p_gt_0.95, reported + flagged on every selected candidate
+    note: >
+      DSR is a recorded gate, not a promoter: all selected candidates carry
+      SHADOW-PENDING status regardless of DSR, because the only admissible
+      verdict is forward shadow.
+
+final_verdict:
   method: FORWARD SHADOW ONLY
   start: "first HK trading day after Qoder signs off the R3b selection"
   minimum_duration_months: 12
   minimum_trades_before_ruling: {S: 30, L: 10}
-  kill_switch: m5_spec rules unchanged (consecutive losses / maxdd breach / data gate)
+  kill_switch: m5_spec rules unchanged
   promotion_criteria: >
     shadow Sharpe > 0 AND shadow maxDD within bucket constraints AND trade
-    floor met AND DSR_p > 0.95 at ruling time (per-bucket pool). Any failure =
-    the candidate is closed as unvalidated, exactly like round-1's L family.
+    floor met AND DSR_p > 0.95 at ruling time (per-bucket pool). Failure =
+    closed as unvalidated, same as round-1's L family.
 
-engine_costs:
-  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
-  long_leg: blended 2800 adjusted scale + flat-carry ffill (round-1 corrected engine)
-  cost_side: 0.001
-  short_fee: wf_default 2.5%/yr anchors (v1.2)
-  data_gates: 50bp close gate (registry v2.0.0 data_gates, locked) where a
-    second source exists; single-source series disclosed per-source
+hard_ban: >
+  R3 candidates must NEVER be performance-evaluated on historical 2020+ HSI
+  data, in-sample or otherwise. No exception in R3; violation voids the round.

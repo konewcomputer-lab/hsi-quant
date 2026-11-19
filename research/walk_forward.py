@@ -80,12 +80,14 @@ class Context:
         self.filter_ids = [e for e in conditions if entry_map.get(e, {}).get("tier") == "secondary"]
 
 
-def exit_specs(spec: dict, bucket: str) -> list[tuple[str, dict]]:
+def exit_specs(spec: dict, bucket: str, entry: str | None = None) -> list[tuple[str, dict]]:
     rules = spec["search_space"]["exit_rules"]
     horizons = rules["fixed_horizons"][bucket]
     cap = int(rules["caps"][bucket])
     out = [(f"fixed{h}", {"exit_rule": "fixed", "horizon": int(h)}) for h in horizons]
-    out.append(("opposite", {"exit_rule": "opposite", "cap_days": cap}))
+    no_opposite = spec["search_space"].get("entries_without_opposite_exit", [])
+    if entry is None or entry not in no_opposite:
+        out.append(("opposite", {"exit_rule": "opposite", "cap_days": cap}))
     for k in rules["atr_trail"]["k_grid"]:
         out.append((f"atr{k}", {"exit_rule": "atr_trail", "trail_k": float(k), "cap_days": cap}))
     return out
@@ -172,7 +174,12 @@ def evaluate_candidate(ctx: Context, cand: dict, cost_side: float = 0.001,
         trig_l, trig_s, long_flat = trig, false, True
     else:
         trig_l, trig_s, long_flat = false, trig, False
-    exit_trig = conds[spec["search_space"]["opposite_exit_pair"][cand["entry"]]]
+    pair = spec["search_space"]["opposite_exit_pair"].get(cand["entry"])
+    exit_trig = (
+        conds[pair]
+        if pair is not None
+        else pd.Series(False, index=ctx.idx)  # no-opposite entries never use it
+    )
     ex = cand["exit"]
     exec_open = (cand["bucket"] == "S1") if exec_override is None else exec_override
 
@@ -257,7 +264,7 @@ def beam_search(ctx: Context, spec: dict) -> list[dict]:
     base_by_bucket: dict = {b: [] for b in BUCKETS}
     for bucket in BUCKETS:
         for entry in ctx.entry_ids:
-            for label, ex in exit_specs(spec, bucket):
+            for label, ex in exit_specs(spec, bucket, entry=entry):
                 cand = {"entry": entry, "bucket": bucket, "exit_label": label,
                         "exit": ex, "filters": []}
                 rec = _record(ctx, cand, evaluate_candidate(ctx, cand))

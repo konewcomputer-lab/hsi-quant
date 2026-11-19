@@ -3,8 +3,15 @@
 # LOCKED: any change bumps version + Qoder sign-off; sha256 enforced via
 # features/registry.lock.json and tests/test_registry.py.
 
-version: 2.0.0
+version: 3.0.0
 locked_at_utc: "2026-11-19"
+v3_0_0_note: >
+  Qoder R3a sign-off (2026-11-19), era rule A: adds gap_down_reclaim_long
+  (primary) and 8 WF-1995-ready cross-market filters. Late-coverage sources
+  (a50 relstr primary, ks11/gc/cl momentum, hstech, cnh) are EXCLUDED this
+  round - era-appropriate validation is a future-round matter. v2 content
+  is unchanged; kinds are implemented in features/cross_conditions.py with
+  the same no-lookahead battery.
 
 rules:
   no_lookahead: conditions may only use data up to and including day t
@@ -33,6 +40,9 @@ primary: # entry-priority family (user-locked main indicators)
   - {id: bb_meanrev_short, kind: bb_meanrev_short, family: volatility, params: {n: 20, k: 2.0}, warmup_days: 21, locked: false}
   - {id: bb_squeeze_long, kind: bb_squeeze_long, family: volatility, params: {n: 20, k: 2.0, sq_n: 20, sq_lag: 1}, warmup_days: 41, locked: false}
   - {id: bb_squeeze_short, kind: bb_squeeze_short, family: volatility, params: {n: 20, k: 2.0, sq_n: 20, sq_lag: 1}, warmup_days: 41, locked: false}
+  - {id: gap_down_reclaim_long, kind: hsi_gap_reclaim, family: gap_reversal, params: {gap_pct: -1.0}, warmup_days: 3, locked: true, source: hsi_yf, alignment: same_day}
+  # v3 cross-market primary (Qoder sign-off): strictly causal - open_t gaps down
+  # >=1% vs close_{t-1} and close_t > open_t; signal at close t, entry t+1.
   # locked=true: parameter is fixed by the user and NEVER enters a search grid (RSI9, MA pairs).
   # MACD/BB default parameters are pre-registered but get small-grid plateau checks below.
 
@@ -55,6 +65,15 @@ secondary: # auxiliary / filter conditions (plan §3 secondary indicators)
   - {id: vol200d_pct_expanding_below_20, kind: vol_pct_expanding_below, family: regime, params: {n: 200, min_periods: 200, pct: 0.80}, warmup_days: 420, role: filter}
   - {id: price_above_ma200, kind: price_above_ma, family: regime, params: {n: 200}, warmup_days: 210, role: filter}
   - {id: price_below_ma200, kind: price_below_ma, family: regime, params: {n: 200}, warmup_days: 210, role: filter}
+  # ---- v3 cross-market filters (Qoder R3a sign-off; era rule A: WF-1995-ready only) ----
+  - {id: us_overnight_state_up, kind: ext_overnight_state, family: cross_market, params: {n: 1}, source: r3_gspc_yf, alignment: shift_1, warmup_days: 3, role: filter}
+  - {id: us_overnight_state_down, kind: ext_overnight_state, family: cross_market, params: {n: 1, invert: true}, source: r3_gspc_yf, alignment: shift_1, warmup_days: 3, role: filter}
+  - {id: vix_pct_expanding_above_80, kind: ext_pct_expanding, family: cross_market, params: {min_periods: 200, pct: 0.80}, source: r3_vix_yf, alignment: shift_1, warmup_days: 230, role: filter}
+  - {id: vix_pct_expanding_below_20, kind: ext_pct_expanding, family: cross_market, params: {min_periods: 200, pct: 0.80, invert: true}, source: r3_vix_yf, alignment: shift_1, warmup_days: 230, role: filter}
+  - {id: tnx_mom20_state_up, kind: ext_mom_state, family: cross_market, params: {n: 20}, source: r3_tnx_yf, alignment: shift_1, warmup_days: 26, role: filter}
+  - {id: dxy_mom20_state_up, kind: ext_mom_state, family: cross_market, params: {n: 20}, source: r3_dxy_yf, alignment: shift_1, warmup_days: 26, role: filter}
+  - {id: n225_overnight_state_down, kind: ext_overnight_state, family: cross_market, params: {n: 1, invert: true}, source: r3_n225_yf, alignment: shift_1, warmup_days: 3, role: filter}
+  - {id: hsce_hsi_relstr_state_up, kind: ext_relstr_state, family: cross_market, params: {n: 20}, source: r3_hsce_yf, alignment: same_day, warmup_days: 26, role: filter}
 
 plateau_checks: # small pre-registered grids (robustness of defaults; NOT a search space)
   macd_state_up:
