@@ -28,5 +28,6 @@ uv run python -m ops.m1_integrity    # 生成 report/m1-integrity.json
 
 - M0 環境＋repo 規範（uv、Python 3.11、pytest、ruff）— 完成（commit `5e987ff`）
 - M1 數據 pipeline＋integrity 報告 → 見 `m1-report.md`（commit `4a6af73`）
-- M1b 3 年窗口主指標基線回測（用戶指示 2026-11-19）→ 見 `m1b-3yr-baseline.md`
-- M2+ 未開始（挖掘/event study/WF 仍用全歷史；唔好喺未開工令前實作）
+- M1b 3 年窗口主指標基線回測（用戶指示 2026-11-19）→ 見 `m1b-3yr-baseline.md`（commit `e311304`）
+- M2 條件庫＋預註冊 registry（主副分層、sha256 鎖、no-lookahead 電池、v1.2 成本 anchors）→ 見 `m2-report.md`
+- M3+ 未開始（event study／搜索／WF 仍全歷史；唔好喺未開工令前實作）

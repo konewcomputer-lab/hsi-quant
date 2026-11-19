@@ -1,0 +1,125 @@
+# hsi-quant condition registry - M2 pre-registration (plan-v1.1 §3, updated 2026-11-19)
+# Tiering per user directive: primary = RSI9 / MA10-20 / MA20-50 / MACD 12-26-9 / BB 20-2s.
+# LOCKED: any change bumps version + Qoder sign-off; sha256 enforced via
+# features/registry.lock.json and tests/test_registry.py.
+
+version: 2.0.0
+locked_at_utc: "2026-11-19"
+
+rules:
+  no_lookahead: conditions may only use data up to and including day t
+  warmup: no condition may be True before its warmup_days (hard clip in features/conditions.py)
+  regime_expanding_only: percentile/regime conditions use expanding windows only
+  excluded_families: [volume]
+  volume_note: >
+    index volume unreliable (M1: 3,600/9,844 rows zero); per plan §3 v1 excludes
+    all volume conditions from the registry and search.
+
+primary: # entry-priority family (user-locked main indicators)
+  - {id: ma10_20_cross_up, kind: ma_cross_up, family: trend, params: {fast: 10, slow: 20}, warmup_days: 21, locked: true}
+  - {id: ma10_20_cross_down, kind: ma_cross_down, family: trend, params: {fast: 10, slow: 20}, warmup_days: 21, locked: true}
+  - {id: ma10_20_state_up, kind: ma_state_up, family: trend, params: {fast: 10, slow: 20}, warmup_days: 20, locked: true}
+  - {id: ma20_50_cross_up, kind: ma_cross_up, family: trend, params: {fast: 20, slow: 50}, warmup_days: 51, locked: true}
+  - {id: ma20_50_cross_down, kind: ma_cross_down, family: trend, params: {fast: 20, slow: 50}, warmup_days: 51, locked: true}
+  - {id: ma20_50_state_up, kind: ma_state_up, family: trend, params: {fast: 20, slow: 50}, warmup_days: 50, locked: true}
+  - {id: rsi9_cross_below_30, kind: rsi_cross_below, family: momentum, params: {n: 9, lo: 30}, warmup_days: 12, locked: true}
+  - {id: rsi9_cross_above_70, kind: rsi_cross_above, family: momentum, params: {n: 9, hi: 70}, warmup_days: 12, locked: true}
+  - {id: rsi9_state_below_30, kind: rsi_state_below, family: momentum, params: {n: 9, lo: 30}, warmup_days: 11, locked: true}
+  - {id: rsi9_state_above_70, kind: rsi_state_above, family: momentum, params: {n: 9, hi: 70}, warmup_days: 11, locked: true}
+  - {id: macd_cross_up, kind: macd_cross_up, family: trend, params: {fast: 12, slow: 26, signal: 9}, warmup_days: 36, locked: false}
+  - {id: macd_cross_down, kind: macd_cross_down, family: trend, params: {fast: 12, slow: 26, signal: 9}, warmup_days: 36, locked: false}
+  - {id: macd_state_up, kind: macd_state_up, family: trend, params: {fast: 12, slow: 26, signal: 9}, warmup_days: 35, locked: false}
+  - {id: bb_meanrev_long, kind: bb_meanrev_long, family: volatility, params: {n: 20, k: 2.0}, warmup_days: 21, locked: false}
+  - {id: bb_meanrev_short, kind: bb_meanrev_short, family: volatility, params: {n: 20, k: 2.0}, warmup_days: 21, locked: false}
+  - {id: bb_squeeze_long, kind: bb_squeeze_long, family: volatility, params: {n: 20, k: 2.0, sq_n: 20, sq_lag: 1}, warmup_days: 41, locked: false}
+  - {id: bb_squeeze_short, kind: bb_squeeze_short, family: volatility, params: {n: 20, k: 2.0, sq_n: 20, sq_lag: 1}, warmup_days: 41, locked: false}
+  # locked=true: parameter is fixed by the user and NEVER enters a search grid (RSI9, MA pairs).
+  # MACD/BB default parameters are pre-registered but get small-grid plateau checks below.
+
+secondary: # auxiliary / filter conditions (plan §3 secondary indicators)
+  - {id: stoch14_state_oversold, kind: stoch_state_below, family: momentum, params: {n: 14, smooth: 3, lo: 20}, warmup_days: 17, role: filter}
+  - {id: stoch14_state_overbought, kind: stoch_state_above, family: momentum, params: {n: 14, smooth: 3, hi: 80}, warmup_days: 17, role: filter}
+  - {id: cci20_state_below_minus100, kind: cci_state_below, family: momentum, params: {n: 20, lo: -100}, warmup_days: 21, role: filter}
+  - {id: cci20_state_above_plus100, kind: cci_state_above, family: momentum, params: {n: 20, hi: 100}, warmup_days: 21, role: filter}
+  - {id: wr14_state_oversold, kind: wr_state_below, family: momentum, params: {n: 14, lo: -80}, warmup_days: 15, role: filter}
+  - {id: wr14_state_overbought, kind: wr_state_above, family: momentum, params: {n: 14, hi: -20}, warmup_days: 15, role: filter}
+  - {id: donchian20_break_up, kind: donchian_break_up, family: volatility, params: {n: 20}, warmup_days: 21, role: filter}
+  - {id: donchian20_break_down, kind: donchian_break_down, family: volatility, params: {n: 20}, warmup_days: 21, role: filter}
+  - {id: atr14pct_expanding_above_80, kind: atr_pct_expanding_above, family: regime, params: {n: 14, min_periods: 200, pct: 0.80}, warmup_days: 230, role: filter}
+  - {id: atr14pct_expanding_below_20, kind: atr_pct_expanding_below, family: regime, params: {n: 14, min_periods: 200, pct: 0.80}, warmup_days: 230, role: filter}
+  - {id: adx14_state_above_25, kind: adx_state_above, family: trend, params: {n: 14, threshold: 25}, warmup_days: 30, role: filter}
+  - {id: ema10_30_cross_up, kind: ema_cross_up, family: trend, params: {fast: 10, slow: 30}, warmup_days: 31, role: filter}
+  - {id: ema10_30_cross_down, kind: ema_cross_down, family: trend, params: {fast: 10, slow: 30}, warmup_days: 31, role: filter}
+  - {id: ma200_slope_up, kind: ma200_slope_up, family: regime, params: {n: 200, lag: 20}, warmup_days: 230, role: filter}
+  - {id: vol200d_pct_expanding_above_80, kind: vol_pct_expanding_above, family: regime, params: {n: 200, min_periods: 200, pct: 0.80}, warmup_days: 420, role: filter}
+  - {id: vol200d_pct_expanding_below_20, kind: vol_pct_expanding_below, family: regime, params: {n: 200, min_periods: 200, pct: 0.80}, warmup_days: 420, role: filter}
+  - {id: price_above_ma200, kind: price_above_ma, family: regime, params: {n: 200}, warmup_days: 210, role: filter}
+  - {id: price_below_ma200, kind: price_below_ma, family: regime, params: {n: 200}, warmup_days: 210, role: filter}
+
+plateau_checks: # small pre-registered grids (robustness of defaults; NOT a search space)
+  macd_state_up:
+    default: {fast: 12, slow: 26, signal: 9}
+    grid:
+      - {fast: 8, slow: 26, signal: 9}
+      - {fast: 10, slow: 26, signal: 9}
+      - {fast: 12, slow: 26, signal: 9}
+      - {fast: 12, slow: 30, signal: 9}
+      - {fast: 12, slow: 26, signal: 12}
+  bb_meanrev_long:
+    default: {n: 20, k: 2.0}
+    grid:
+      - {n: 15, k: 2.0}
+      - {n: 20, k: 1.5}
+      - {n: 20, k: 2.0}
+      - {n: 20, k: 2.5}
+      - {n: 25, k: 2.0}
+
+data_gates: # M1 ruling C: locked NOW, no M4 edits allowed
+  close_gate:
+    rule: "|close_primary - close_secondary| / close_secondary > 50bp"
+    primary: hsi_yf
+    secondary: hsi_ak
+    action: use_secondary_close
+    log_file: report/gate-log.jsonl
+    log_row: {date, primary_close, secondary_close, diff_bp, action, source_pair}
+    no_silent_drop: true
+    known_flags:
+      - {date: "2015-01-02", diff_bp: 57.2}
+      - {date: "2023-08-25", diff_bp: 90.8}
+  manual_flags:
+    - date: "1989-06-05"
+      reason: >
+        Ruling-D manual verification FAILED. Historical record: NYT 1989-06-05
+        reports HSI closed 2,265 (-15.3% vs 06-02), intraday low ~2,086 (-22%);
+        cached Yahoo close is 2,093.6 (-21.75%), matching the intraday low
+        rather than the official close. The largest documented HSI daily gain
+        is +18.82% on 1997-10-29 (Baidu/Wikipedia top-10 tables); the cached
+        magnitude is a bad print, not a real close.
+      action: >
+        Exclude 1989-06-05 from ALL event-study samples, walk-forward folds
+        and headline slices; never hand-patch the price; always report
+        with-exclusion vs without-exclusion sensitivity.
+
+cost_assumptions: # v1.2 ruling 2026-11-19: cost is disclosure, not a selection object
+  cost_side:
+    baseline: 0.001
+    sensitivity: [0.0005, 0.0015, 0.002, 0.003]
+  short_fee_annual:
+    anchors: {headline_3yr: 0.010, wf_default: 0.025, pessimistic: 0.030}
+    sensitivity: [0.005, 0.0075, 0.010, 0.015, 0.020, 0.025, 0.030]
+    provenance: "M1 empirical: full-window -2.53%/yr; 2023+ -0.82%/yr"
+  execution:
+    S1: t_plus_1_open
+    S2_S3_L: t_plus_1_close
+    sensitivity: open_vs_close
+  note: >
+    m1b committed runs used the v1.1 default 1.25% (frozen snapshot, see
+    m2-report.md); M3/M4 use these anchors. Cost changes never justify
+    re-selecting models; they are reported as sensitivity only.
+
+search_protocol: # tiering discipline (user directive 2026-11-19 point 3)
+  entry_priority: primary_only
+  secondary_usage: filters_only
+  beam_search_max_conditions: 4
+  selection_window: validation_only
+  test_protocol: test_touched_once

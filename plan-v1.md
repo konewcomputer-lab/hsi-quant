@@ -72,7 +72,9 @@ C. 夜間 ops＝**本地 HKT 22:00 cron**（M5 後排；雲端能力實測後按
   r_short(t) = -r_^HSI(t) - 日費率（年費＋swap 假設 1.0–1.5%/yr，預註冊）
 - 跨日持有 short 有 volatility decay（路徑依賴）：引擎必須逐日 compounding 模擬，
   唔准用「裸空頭＝-指數累積回報」簡化；L 桶 short 嘅 decay 可能食晒 edge——呢個係發現，唔係 bug
-- 成本：short leg 單邊佣+滑點 0.1%＋每日 reset 摩擦；敏感性電池包埋費率 0.5–2%/yr
+- 成本：short leg 單邊佣+滑點 0.1%＋每日 reset 摩擦；**v1.2 修訂（M1 實證後）**：
+  reset 費 regime-conditional anchor——全歷史 WF default 2.5%/yr、3 年 headline 1.0%/yr（2023+ 實證 0.82% 上浮）、
+  敏感性電池 0.5–3.0%/yr；三 anchor 同步報告（成本假設修訂，非揀模對象，已披露）
 - M1 交付 short-leg 合成器＋單元測試（已知路徑手算核對 decay）
 - 若 M4 發現 short leg 全桶無稳健 edge，如實報告，唔硬砌
 

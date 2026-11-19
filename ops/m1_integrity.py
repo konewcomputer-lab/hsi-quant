@@ -201,7 +201,7 @@ def main() -> int:
                 beta = float(np.polyfit(x.to_numpy(), y.to_numpy(), 1)[0])
                 corr = float(np.corrcoef(x.to_numpy(), y.to_numpy())[0, 1])
                 drag_ann = float((y - x).mean() * short_leg.TRADING_DAYS)
-                fee_d = short_leg.FEE_ANNUAL_DEFAULT / short_leg.TRADING_DAYS
+                fee_d = short_leg.FEE_M1_SNAPSHOT / short_leg.TRADING_DAYS
                 synth_nav = (1.0 - ra[m] - fee_d).cumprod()
                 act_nav = (1.0 + rb[m]).cumprod()
                 yrs = y.index.year
@@ -231,7 +231,9 @@ def main() -> int:
                     "drag_subperiods": sub,
                     "pre_registered_band": ["1.0%", "1.5%"],
                     "in_band": bool(
-                        -short_leg.FEE_ANNUAL_BAND[1] <= drag_ann <= -short_leg.FEE_ANNUAL_BAND[0]
+                        -short_leg.FEE_ANNUAL_BAND_M1[1]
+                        <= drag_ann
+                        <= -short_leg.FEE_ANNUAL_BAND_M1[0]
                     ),
                     "synth_default_fee_nav_final": round(float(synth_nav.iloc[-1]), 4),
                     "actual_nav_final": round(float(act_nav.iloc[-1]), 4),

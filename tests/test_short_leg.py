@@ -7,7 +7,7 @@ NAV(t) = NAV(t-1) * (1 + r_short(t)), NAV(first date) = 1.0.
 import pandas as pd
 import pytest
 
-from data.short_leg import FEE_ANNUAL_DEFAULT, synth_inverse_nav
+from data.short_leg import synth_inverse_nav
 
 
 def _closes(values: list[float]) -> pd.Series:
@@ -42,8 +42,9 @@ def test_flat_index_still_loses_after_round_trip():
 
 
 def test_fee_accrual_hand_calc():
-    # closes: 100 -> 110 (+10%) -> 88 (-20%); fee 1.25%/yr -> f = 0.0125/252
-    nav = synth_inverse_nav(_closes([100.0, 110.0, 88.0]))
+    # closes: 100 -> 110 (+10%) -> 88 (-20%); explicit fee 1.25% -> f = 0.0125/252
+    # (fee VALUE is arbitrary for this math test; the v1.2 default is 2.5%, see below)
+    nav = synth_inverse_nav(_closes([100.0, 110.0, 88.0]), annual_fee=0.0125)
     # hand (independently written decimals):
     #   f = 0.0125/252 = 0.00004960317460317...
     #   day1 = 1 - 0.10 - f = 0.8999503968253968
@@ -54,4 +55,23 @@ def test_fee_accrual_hand_calc():
     assert nav.iloc[2] == pytest.approx(expected_day2, rel=1e-12)
     # fee strictly reduces the path vs the zero-fee hand value (0.9 * 1.2 = 1.08)
     assert nav.iloc[2] < 1.08
-    assert FEE_ANNUAL_DEFAULT == pytest.approx(0.0125)
+
+
+def test_v12_fee_anchors_pre_registered():
+    # v1.2 ruling 2026-11-19: regime-conditional anchors, disclosure-not-selection
+    from data.short_leg import (
+        FEE_ANCHORS,
+        FEE_ANNUAL_DEFAULT,
+        FEE_ANNUAL_SENSITIVITY,
+        FEE_M1_SNAPSHOT,
+    )
+
+    assert FEE_ANCHORS["headline_3yr"] == pytest.approx(0.010)
+    assert FEE_ANCHORS["wf_default"] == pytest.approx(0.025)
+    assert FEE_ANCHORS["pessimistic"] == pytest.approx(0.030)
+    assert FEE_ANNUAL_DEFAULT == pytest.approx(FEE_ANCHORS["wf_default"])
+    assert FEE_M1_SNAPSHOT == pytest.approx(0.0125)  # committed m1b/M1 snapshot
+    lo, hi = min(FEE_ANNUAL_SENSITIVITY), max(FEE_ANNUAL_SENSITIVITY)
+    assert lo == pytest.approx(0.005) and hi == pytest.approx(0.030)
+    for a in FEE_ANCHORS.values():
+        assert any(abs(a - s) < 1e-12 for s in FEE_ANNUAL_SENSITIVITY)
