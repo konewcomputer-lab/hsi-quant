@@ -1,0 +1,53 @@
+# R2 spec - user-authorized IN-SAMPLE free search (2026-11-19).
+# This OVERRIDES the round-1 search discipline FOR THIS ROUND ONLY, by explicit
+# user directive. Every result is in-sample and unvalidated by construction:
+# nothing here is OOS edge, and nothing may be packaged as a validated winner.
+# Round-1 artifacts (m1..m5 reports, specs, locks, conclusions) are FROZEN.
+
+version: 1.0.0
+locked_at_utc: "2026-11-19"
+
+authorization:
+  user_directive_quote: >
+    如果損唔到,就係你地去任意測試條件去試,要求1)至少要用2個條件 2)最近3-5年內數據任試 3)要至少成功2次,獲利幅度有10%以上
+  override_scope: this_round_only
+  round1_artifacts_frozen: true
+  shadow_only: true
+  live_trading: not_authorized
+
+search_space:
+  entries: all 17 primary registry conditions (direction intrinsic per id)
+  filters: all 18 secondary registry conditions, AND
+  min_conditions: 2          # primary entry + >=1 secondary filter (user req 1)
+  max_conditions: 4
+  beam_width: 12             # per bucket (local compute is free; width/depth chosen by executor)
+  beam_depth: 3              # 1..3 filters
+  directions: long_flat_primary; long_short_qualifying_reported_too
+  buckets_horizons: {S1: [3, 5, 10], S2: [20, 60], S3: [120], L: [250]}   # round-1 grid
+  exits: fixed + opposite(cap=bucket max) + atr_trail(k in [2.0, 3.0])    # round-1 grid
+
+windows:
+  free_search: "2021-01-01 .. 2026-11-18"        # 5y, user req 2
+  headline_slice: "2023-11-17 .. 2026-11-17"    # reported alongside
+  labelling: IN-SAMPLE / UNVALIDATED on every result
+
+costs:
+  side: 0.001
+  short_fee_annual: 0.025        # WF default; shorts only
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
+  long_leg: blended 2800 adjusted scale + flat-carry ffill (round-1 corrected engine)
+
+success_criteria:                # both readings reported; winners = meet EITHER
+  reading_a: ">=2 trades each net >= +10% (0.1%/side costs; per-trade entry/exit dates + returns as proof)"
+  reading_b: ">=2 strategies with window total return >= +10% (net)"
+  disclosure: >
+    in-sample free search over thousands of attempts maximizes the expected
+    max of noise; passing either reading is NOT evidence of edge and must not
+    be presented as such. DSR/FDR discipline does not apply to this round by
+    user authorization; the round-1 conclusion (no deployable robust strategy)
+    is NOT modified by anything found here.
+
+outputs:
+  attempts: report/r2-free-search.json (every attempt recorded)
+  winners: report/r2-winners.md (qualifying cards + per-trade evidence, IN-SAMPLE labels; null if none)
+  report: r2-report.md
