@@ -1,0 +1,485 @@
+{
+  "generated_utc": "2026-11-19T06:38:52+00:00",
+  "toolchain": {
+    "python": "3.11.18",
+    "python_impl": "CPython",
+    "os": "Windows 10",
+    "packages": {
+      "pandas": "3.1.1",
+      "numpy": "2.4.6",
+      "pyarrow": "26.0.1",
+      "statsmodels": "0.15.0",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "yfinance": "1.8.0"
+    }
+  },
+  "coverage": {
+    "hsi_yf": {
+      "source": "yf",
+      "symbol": "^HSI",
+      "rows": 9844,
+      "start": "1986-12-31",
+      "end": "2026-11-19",
+      "written_utc": "2026-11-19T06:32:17+00:00"
+    },
+    "hsi_ak": {
+      "source": "akshare",
+      "symbol": "HSI",
+      "rows": 3261,
+      "start": "2013-08-20",
+      "end": "2026-11-18",
+      "written_utc": "2026-11-19T06:32:25+00:00"
+    },
+    "tr2800_yf": {
+      "source": "yf",
+      "symbol": "2800.HK",
+      "rows": 4652,
+      "start": "2008-01-02",
+      "end": "2026-11-19",
+      "written_utc": "2026-11-19T06:32:24+00:00"
+    },
+    "inv7300_yf": {
+      "source": "yf",
+      "symbol": "7300.HK",
+      "rows": 2383,
+      "start": "2017-03-14",
+      "end": "2026-11-19",
+      "written_utc": "2026-11-19T06:32:24+00:00"
+    }
+  },
+  "integrity": {
+    "hsi_yf": {
+      "rows": 9844,
+      "duplicate_dates": 0,
+      "non_monotonic_dates": 0,
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "low_gt_high": 0,
+      "nan_open": 0,
+      "zero_open": 0,
+      "nonpos_open": 0,
+      "open_eq_close": 578,
+      "open_out_of_lo_hi": 0,
+      "extreme_move_days_gt5pct": 112,
+      "extreme_move_days_gt10pct": 14,
+      "top10_abs_moves": [
+        {
+          "date": "1987-10-26",
+          "pct": 33.33
+        },
+        {
+          "date": "1989-06-05",
+          "pct": 21.75
+        },
+        {
+          "date": "1997-10-29",
+          "pct": 18.82
+        },
+        {
+          "date": "2008-10-28",
+          "pct": 14.35
+        },
+        {
+          "date": "1998-02-02",
+          "pct": 14.33
+        },
+        {
+          "date": "1997-10-28",
+          "pct": 13.7
+        },
+        {
+          "date": "2025-04-07",
+          "pct": 13.22
+        },
+        {
+          "date": "2008-10-30",
+          "pct": 12.82
+        },
+        {
+          "date": "2008-10-27",
+          "pct": 12.7
+        },
+        {
+          "date": "1987-10-19",
+          "pct": 11.12
+        }
+      ],
+      "volume_zero_rows": 3600,
+      "volume_nan_rows": 0,
+      "volume_positive_rows": 6244
+    },
+    "hsi_ak": {
+      "rows": 3261,
+      "duplicate_dates": 0,
+      "non_monotonic_dates": 0,
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "low_gt_high": 0,
+      "nan_open": 0,
+      "zero_open": 3,
+      "nonpos_open": 3,
+      "open_eq_close": 0,
+      "open_out_of_lo_hi": 4,
+      "extreme_move_days_gt5pct": 17,
+      "extreme_move_days_gt10pct": 1,
+      "top10_abs_moves": [
+        {
+          "date": "2025-04-07",
+          "pct": 13.22
+        },
+        {
+          "date": "2024-10-08",
+          "pct": 9.41
+        },
+        {
+          "date": "2022-03-16",
+          "pct": 9.08
+        },
+        {
+          "date": "2022-11-11",
+          "pct": 7.74
+        },
+        {
+          "date": "2022-03-17",
+          "pct": 7.04
+        },
+        {
+          "date": "2022-10-24",
+          "pct": 6.36
+        },
+        {
+          "date": "2024-10-02",
+          "pct": 6.2
+        },
+        {
+          "date": "2022-10-05",
+          "pct": 5.9
+        },
+        {
+          "date": "2015-07-08",
+          "pct": 5.84
+        },
+        {
+          "date": "2022-03-15",
+          "pct": 5.72
+        }
+      ],
+      "volume_zero_rows": 0,
+      "volume_nan_rows": 0,
+      "volume_positive_rows": 3261
+    },
+    "tr2800_yf": {
+      "rows": 4652,
+      "duplicate_dates": 0,
+      "non_monotonic_dates": 0,
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "low_gt_high": 0,
+      "nan_open": 0,
+      "zero_open": 19,
+      "nonpos_open": 19,
+      "open_eq_close": 628,
+      "open_out_of_lo_hi": 22,
+      "extreme_move_days_gt5pct": 49,
+      "extreme_move_days_gt10pct": 4,
+      "top10_abs_moves": [
+        {
+          "date": "2008-10-28",
+          "pct": 13.81
+        },
+        {
+          "date": "2025-04-07",
+          "pct": 13.4
+        },
+        {
+          "date": "2008-10-27",
+          "pct": 12.27
+        },
+        {
+          "date": "2008-01-23",
+          "pct": 10.68
+        },
+        {
+          "date": "2008-10-13",
+          "pct": 9.93
+        },
+        {
+          "date": "2008-09-19",
+          "pct": 9.37
+        },
+        {
+          "date": "2024-10-08",
+          "pct": 9.08
+        },
+        {
+          "date": "2008-10-30",
+          "pct": 8.93
+        },
+        {
+          "date": "2008-01-22",
+          "pct": 8.59
+        },
+        {
+          "date": "2008-12-08",
+          "pct": 8.57
+        }
+      ],
+      "volume_zero_rows": 274,
+      "volume_nan_rows": 0,
+      "volume_positive_rows": 4378
+    },
+    "inv7300_yf": {
+      "rows": 2383,
+      "duplicate_dates": 0,
+      "non_monotonic_dates": 0,
+      "nan_close": 0,
+      "nonpos_close": 0,
+      "low_gt_high": 0,
+      "nan_open": 0,
+      "zero_open": 0,
+      "nonpos_open": 0,
+      "open_eq_close": 151,
+      "open_out_of_lo_hi": 17,
+      "extreme_move_days_gt5pct": 16,
+      "extreme_move_days_gt10pct": 1,
+      "top10_abs_moves": [
+        {
+          "date": "2025-04-07",
+          "pct": 13.79
+        },
+        {
+          "date": "2024-10-08",
+          "pct": 9.49
+        },
+        {
+          "date": "2022-03-16",
+          "pct": 8.96
+        },
+        {
+          "date": "2022-11-11",
+          "pct": 7.93
+        },
+        {
+          "date": "2020-03-19",
+          "pct": 6.75
+        },
+        {
+          "date": "2022-03-17",
+          "pct": 6.71
+        },
+        {
+          "date": "2022-10-24",
+          "pct": 6.26
+        },
+        {
+          "date": "2024-10-02",
+          "pct": 6.12
+        },
+        {
+          "date": "2022-10-05",
+          "pct": 5.78
+        },
+        {
+          "date": "2020-05-22",
+          "pct": 5.7
+        }
+      ],
+      "volume_zero_rows": 31,
+      "volume_nan_rows": 0,
+      "volume_positive_rows": 2352
+    }
+  },
+  "open_quality": {
+    "hsi_yf": {
+      "available": true,
+      "open_rows": 9844,
+      "zero_or_nonpos": 0,
+      "open_out_of_lo_hi": 0,
+      "open_eq_prev_close": 310,
+      "abs_gap_median_bp": 38.143772342138504,
+      "abs_gap_p95_bp": 191.87040634013096,
+      "abs_gap_max_bp": 2513.085964019317,
+      "abs_gap_max_date": "1987-10-26"
+    },
+    "hsi_ak": {
+      "available": true,
+      "open_rows": 3261,
+      "zero_or_nonpos": 3,
+      "open_out_of_lo_hi": 4,
+      "open_eq_prev_close": 0,
+      "abs_gap_median_bp": 44.696418306686695,
+      "abs_gap_p95_bp": 172.41673497782944,
+      "abs_gap_max_bp": 10000.0,
+      "abs_gap_max_date": "2013-12-20"
+    },
+    "tr2800_yf": {
+      "available": true,
+      "open_rows": 4652,
+      "zero_or_nonpos": 19,
+      "open_out_of_lo_hi": 22,
+      "open_eq_prev_close": 747,
+      "abs_gap_median_bp": 42.55335381690539,
+      "abs_gap_p95_bp": 219.83784458279976,
+      "abs_gap_max_bp": 10000.0,
+      "abs_gap_max_date": "2009-01-02"
+    },
+    "inv7300_yf": {
+      "available": true,
+      "open_rows": 2383,
+      "zero_or_nonpos": 0,
+      "open_out_of_lo_hi": 17,
+      "open_eq_prev_close": 424,
+      "abs_gap_median_bp": 37.03700106166885,
+      "abs_gap_p95_bp": 165.13785668951778,
+      "abs_gap_max_bp": 779.726334516595,
+      "abs_gap_max_date": "2025-04-07"
+    }
+  },
+  "calendar": {
+    "primary": "hsi_yf",
+    "trading_days": 9844,
+    "weekday_gap_days": 563,
+    "gap_runs_total": 458,
+    "gap_runs_longest": [
+      {
+        "start": "1987-10-20 00:00:00",
+        "end": "1987-10-23 00:00:00",
+        "days": 4
+      },
+      {
+        "start": "1988-02-17 00:00:00",
+        "end": "1988-02-19 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1989-02-06 00:00:00",
+        "end": "1989-02-08 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1992-02-04 00:00:00",
+        "end": "1992-02-06 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1995-01-31 00:00:00",
+        "end": "1995-02-02 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1996-02-19 00:00:00",
+        "end": "1996-02-21 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1997-06-30 00:00:00",
+        "end": "1997-07-02 00:00:00",
+        "days": 3
+      },
+      {
+        "start": "1998-01-28 00:00:00",
+        "end": "1998-01-30 00:00:00",
+        "days": 3
+      }
+    ],
+    "secondary_hsi_ak_has_yf_missing_days": 0,
+    "secondary_hsi_ak_has_yf_missing_dates": []
+  },
+  "open_backfill_by_decade": {
+    "1980s": {
+      "open_eq_prev_close": 9,
+      "days": 741
+    },
+    "1990s": {
+      "open_eq_prev_close": 297,
+      "days": 2479
+    },
+    "2000s": {
+      "open_eq_prev_close": 4,
+      "days": 2468
+    },
+    "2010s": {
+      "open_eq_prev_close": 0,
+      "days": 2462
+    },
+    "2020s": {
+      "open_eq_prev_close": 0,
+      "days": 1694
+    }
+  },
+  "source_diff_yf_vs_hsi_ak_close": {
+    "common_days": 3261,
+    "only_in_a": 6583,
+    "only_in_b": 0,
+    "only_in_a_range": [
+      "1986-12-31",
+      "2026-11-19"
+    ],
+    "mean_abs_diff_bp": 0.11640352772743531,
+    "median_abs_diff_bp": 6.598838313655801e-05,
+    "max_abs_diff_bp": 89.96426445770655,
+    "max_abs_diff_date": "2023-08-25",
+    "pct_days_gt_1bp": 1.4719411223551058,
+    "pct_days_gt_10bp": 0.21465808034345293,
+    "corr": 0.9999993537904969
+  },
+  "reconciliation_flags": {
+    "common_days": 3261,
+    "gt_50bp_days": 2,
+    "dates": [
+      {
+        "date": "2015-01-02",
+        "rel_diff_bp": 57.22
+      },
+      {
+        "date": "2023-08-25",
+        "rel_diff_bp": 90.78
+      }
+    ]
+  },
+  "tr2800": {
+    "rows": 4652,
+    "start": "2008-01-02",
+    "end": "2026-11-19",
+    "adj_close_first_valid": "2008-01-02",
+    "adj_close_eq_close_days": 14,
+    "distribution_like_days_gt10bp": 28,
+    "first_distribution_like_date": "2013-04-29",
+    "daily_corr_vs_hsi": 0.9823
+  },
+  "join_policy": {
+    "switch_to_2800_adjusted": "2008-01-02",
+    "pre_switch_benchmark": "synthetic TR @ 3.5%/yr, labeled (pending Qoder confirmation of the yield assumption)"
+  },
+  "inverse_ref": {
+    "cache": "inv7300_yf",
+    "symbol": "7300.HK",
+    "rows": 2383,
+    "start": "2017-03-14",
+    "end": "2026-11-19",
+    "price_col_used": "close"
+  },
+  "short_leg_empirical": {
+    "reference": "inv7300_yf",
+    "window_start": "2017-03-15",
+    "window_end": "2026-11-19",
+    "window_days": 2381,
+    "beta_vs_minus_hsi": 0.9969,
+    "corr_vs_minus_hsi": 0.9719,
+    "realized_annualized_drag": -0.02529,
+    "drag_subperiods": {
+      "to2019": -0.03153,
+      "2020_2022": -0.04144,
+      "2023plus": -0.00819
+    },
+    "pre_registered_band": [
+      "1.0%",
+      "1.5%"
+    ],
+    "in_band": false,
+    "synth_default_fee_nav_final": 0.5803,
+    "actual_nav_final": 0.508,
+    "synth_vs_actual_final_ratio": 1.1422
+  }
+}

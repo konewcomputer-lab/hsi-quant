@@ -5,6 +5,9 @@
 
 ## 1) 目標與桶
 - 標的：^HSI 日線；可交易代理待用戶揀（2800.HK ETF／HSI 期貨／純指數 paper）
+- **回測報告窗口＝最近 3 年（用戶指示 2026-11-19，約 2023-11–2026-11）**；
+  條件挖掘／event study／walk-forward 仍用全歷史（3 年 L 桶獨立交易太少，挖條件會過拟合）；
+  3 年 L 桶報告須標明置信區間／僅供參考
 - 研究桶：S1=3–10日、S2=10–60日、S3=60–250日、L=250日以上至1年持有
   （OpenCode 提議拆 S；Qoder 接受，但最終 strategy card 映射返用戶兩桶：短中線=S1+S2+S3、中長線=L）
 - 產出：每桶 top 3 可解釋 condition 組合＋稳健性報告＋每日信號 script（dry-run＋kill-switch）
@@ -19,6 +22,11 @@
 
 ## 3) 條件庫（M2）
 - 預註冊 YAML registry＋版本鎖＋hash；參數網格細而固定
+- **主指標（用戶指定 2026-11-19）**：RSI(9)、MA10/20 交叉、MA20/50 交叉、MACD(12/26/9)、
+  保力加通道(20, 2σ)——baseline 策略同組合搜索優先围绕主指標
+- **副指標（都可以用）**：Stochastic、CCI、Williams %R、Donchian、ATR 百分位、ADX、
+  EMA 變體、regime filter（MA200 斜率、波動百分位）等——作輔助/過濾條件
+- 參數：用戶已鎖 RSI=9、MA 對=10/20 同 20/50；MACD/保力加用預註冊默认＋細網格做高原檢查
 - 趨勢／動量／波動／regime 四族；**v1 剔除量能條件**（指數成交量不可靠，OpenCode 提議、Qoder 接受）
 - 指標單元測試：合成數據已知答案＋no-lookahead 斷言（shuffle 未來數據信號必須不變）
 
@@ -39,6 +47,7 @@
 - 指標：CAGR/Sharpe/Sortino/maxDD/win rate/PF/平均持有日/曝光率/每筆分佈；equity PNG＋metrics JSON＋card MD
 
 ## 6) 里程碑與分工
+- **OpenCode＝主力執行＋算力**（用戶明令）：寫碼、跑計算、報告；Qoder＝架構、review、否決、編排，唔搶執行
 - M0（半日）環境＋repo 規範（uv、Python 3.11、pytest、ruff）
 - M1 數據對帳 → M2 條件庫 → M3 event study → M4 搜索＋WF＋稳健性 → M5 cards＋信號 script
 - 每 milestone：測試＋報告，Qoder review 否決權；OpenCode 執行

@@ -1,0 +1,44 @@
+{
+  "files": {
+    "hsi_ak": {
+      "end": "2026-11-18",
+      "file": "hsi_ak.parquet",
+      "rows": 3261,
+      "sha256": "fee2afc287f97a57bb9e060c9e40e856c2a1d85872e75f16496c491c16c479e9",
+      "source": "akshare",
+      "start": "2013-08-20",
+      "symbol": "HSI",
+      "written_utc": "2026-11-19T06:32:25+00:00"
+    },
+    "hsi_yf": {
+      "end": "2026-11-19",
+      "file": "hsi_yf.parquet",
+      "rows": 9844,
+      "sha256": "cc79d4339f923aeefe152b0114b17f90db8f285aa593abf6cf72804f9ccf88ce",
+      "source": "yf",
+      "start": "1986-12-31",
+      "symbol": "^HSI",
+      "written_utc": "2026-11-19T06:32:17+00:00"
+    },
+    "inv7300_yf": {
+      "end": "2026-11-19",
+      "file": "inv7300_yf.parquet",
+      "rows": 2383,
+      "sha256": "8d63eff7f56228867fc2e59b83a5e05536edb7b68326b54d89e4bdd8a784081e",
+      "source": "yf",
+      "start": "2017-03-14",
+      "symbol": "7300.HK",
+      "written_utc": "2026-11-19T06:32:24+00:00"
+    },
+    "tr2800_yf": {
+      "end": "2026-11-19",
+      "file": "tr2800_yf.parquet",
+      "rows": 4652,
+      "sha256": "010e62e4a844ac9d5418332e9357308cda6db8c17553c8248d64f23d7deaf27c",
+      "source": "yf",
+      "start": "2008-01-02",
+      "symbol": "2800.HK",
+      "written_utc": "2026-11-19T06:32:24+00:00"
+    }
+  }
+}
