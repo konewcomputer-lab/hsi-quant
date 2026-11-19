@@ -1,0 +1,34 @@
+[project]
+name = "hsi-quant"
+version = "0.1.0"
+description = "HSI technical-condition mining & backtest (plan-v1.1, M0/M1)"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "pyarrow>=15",
+    "statsmodels>=0.14",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "yfinance>=0.2.54",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,31 @@
+# hsi-quant
+
+HSI 技術指標條件挖掘＋回測（依 `plan-v1.md` v1.1 鎖版執行）。
+
+## 結構
+
+| 目錄 | 內容 |
+| --- | --- |
+| `data/` | fetchers（yfinance 主／stooq 對帳／akshare 可選）、parquet cache＋hash manifest、交易日曆、integrity 檢查、short-leg 合成器、TR proxy |
+| `features/` | M2：預註冊條件 registry（placeholder） |
+| `research/` | M3/M4：event study、搜索、walk-forward（placeholder） |
+| `backtest/` | M4：自寫 numpy 向量化引擎（placeholder） |
+| `report/` | 生成報告 artifacts（m1-integrity JSON 等） |
+| `ops/` | 數據更新、integrity 報告、M5 夜間信號（placeholder） |
+| `tests/` | pytest：smoke、cache hash 回歸、short-leg 手算 decay、integrity／calendar 單元測試 |
+
+## 常用指令
+
+```powershell
+uv sync                              # 裝依賴（uv managed Python 3.11）
+uv run pytest                        # 全部測試
+uv run ruff check .                  # lint
+uv run python -m ops.update_data     # 刷新 parquet cache＋manifest（網絡）
+uv run python -m ops.m1_integrity    # 生成 report/m1-integrity.json
+```
+
+## 里程碑
+
+- M0 環境＋repo 規範（uv、Python 3.11、pytest、ruff）— 完成
+- M1 數據 pipeline＋integrity 報告 → 見 `m1-report.md`
+- M2+ 未開始（按開工令唔好入 M2）

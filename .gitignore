@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.env
+# NOTE: data/cache/*.parquet + manifest.json are committed on purpose.
+# Hash regression tests (tests/test_cache_hash.py) depend on them.
