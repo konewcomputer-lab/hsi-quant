@@ -1,7 +1,7 @@
 {
   "generated_utc": "2026-11-19T08:07:46+00:00",
   "spec_version": "1.0.0",
-  "authorization_quote": "如果損唔到,就係你地去任意測試條件去試,要求1)至少要用2個條件 2)最近3-5年內數據任試 3)要至少成功2次,獲利幅度有10%以上\n",
+  "authorization_quote": "如果搵唔到,就係你地去任意測試條件去試,要求1)至少要用2個條件 2)最近3-5年內數據任試 3)要至少成功2次,獲利幅度有10%以上\n",
   "label": "IN-SAMPLE / UNVALIDATED - user-authorized free search, this round only",
   "window": [
     "2021-01-04",

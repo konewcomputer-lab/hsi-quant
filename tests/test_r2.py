@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_r2_spec_locked_and_authorized():
     r2 = load_named("r2")
-    assert r2["version"] == "1.0.0"
+    assert r2["version"] == "1.0.1"  # v1.0.1 errata: quote character fix only
     quote = r2["authorization"]["user_directive_quote"]
+    assert quote.startswith("如果搵唔到")      # user's original wording (搵 U+6435)
+    assert "\u640d" not in quote               # the transcribed typo (損) is gone
     assert "至少要用2個條件" in quote          # user req 1 quoted verbatim
     assert "最近3-5年內數據任試" in quote      # user req 2
     assert "獲利幅度有10%以上" in quote        # user req 3
@@ -36,6 +38,9 @@ def test_trades_meeting_threshold():
 def test_r2_artifact_in_sample_and_constrained():
     d = json.loads((ROOT / "report" / "r2-free-search.json").read_text(encoding="utf-8"))
     assert d["label"].startswith("IN-SAMPLE")
+    # errata sync: the JSON metadata quote carries the corrected character
+    assert d["authorization_quote"].startswith("如果搵唔到")
+    assert "\u640d" not in d["authorization_quote"]
     assert d["attempts_total"] > 5000
     for a in d["attempts"]:
         assert len(a["filters"]) >= 1          # user req 1: >=2 conditions total

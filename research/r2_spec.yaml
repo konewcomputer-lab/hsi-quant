@@ -4,12 +4,16 @@
 # nothing here is OOS edge, and nothing may be packaged as a validated winner.
 # Round-1 artifacts (m1..m5 reports, specs, locks, conclusions) are FROZEN.
 
-version: 1.0.0
+version: 1.0.1
 locked_at_utc: "2026-11-19"
+v1_0_1_errata: >
+  Quote transcription fix only: character 損 corrected to 搵 in the first three
+  characters of the user directive (user's original wording). Search space,
+  windows, criteria and ALL search results are unchanged; no re-run.
 
 authorization:
   user_directive_quote: >
-    如果損唔到,就係你地去任意測試條件去試,要求1)至少要用2個條件 2)最近3-5年內數據任試 3)要至少成功2次,獲利幅度有10%以上
+    如果搵唔到,就係你地去任意測試條件去試,要求1)至少要用2個條件 2)最近3-5年內數據任試 3)要至少成功2次,獲利幅度有10%以上
   override_scope: this_round_only
   round1_artifacts_frozen: true
   shadow_only: true
