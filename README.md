@@ -37,4 +37,5 @@ uv run python -m ops.m1_integrity    # 生成 report/m1-integrity.json
 - R3a 新數據維度可行性＋預註冊（13/16 跨市場源可行、個股層 OUT OF SCOPE、registry v3 proposal＋r3 spec DRAFT 未鎖）→ 見 `r3a-report.md`
 - R3b 跨市場輪 WF 揀模（registry v3.0.0 鎖定、2,738 attempts、L 39 過約束但 per-bucket DSR 全 FAIL→SHADOW-PENDING）→ 見 `r3b-report.md`＋`report/r3-strategy-cards.md`
 - R3 shadow 起始（2026-11-20）：`report/shadow-config.json`（凍結 ids＋commit hash）、append-only `report/shadow-log.jsonl`、ruling guard（12 個月＋L≥10 前拒絕任何晉級輸出）
+- R2c 3 年一致性複測（用戶第二輪指令；union 2,361→both_ok 1,899／tier3 192／tier4 9；IN-SAMPLE track 獨立 shadow）→ 見 `r2c-report.md`
 - Ruling 裁決令／夜間 cron 排程／下一輪：待 Qoder

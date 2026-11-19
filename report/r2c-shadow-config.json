@@ -1,0 +1,86 @@
+{
+  "generated_utc": "2026-11-19T09:23:37+00:00",
+  "track": "R2c user-directed (IN-SAMPLE; user directive 2026-11-19)",
+  "user_directive_quote": "而家係將個1,569–1,828個組合,相同準則（≥2條件、≥2次成功、≥10%利潤）去測試呢最近3年的DATA, 如果都OK,起碼成功至少3-4次就同我講,去叫OPENCODE整\n",
+  "user_directive_quote_2": "唔需要在其他市場都套用到,只需要在HSI呢個市場用到就得\n",
+  "label": "IN-SAMPLE consistency check (3y slice is a subset of the 5y search window; NOT OOS)",
+  "universe_source": "report/r2c-3yr-consistency.json tier3, canonicalized",
+  "source_commit_hash": "fcbaa5c5445c19ed709bfb6e242dc1ae8b1fffca",
+  "candidate_ids": [
+    "bb_meanrev_long|S2|fixed60|cci20_state_below_minus100",
+    "bb_meanrev_long|S2|fixed60|donchian20_break_down",
+    "bb_meanrev_long|S2|fixed60|cci20_state_below_minus100,donchian20_break_down"
+  ],
+  "candidates": [
+    {
+      "id": "bb_meanrev_long|S2|fixed60|cci20_state_below_minus100",
+      "entry": "bb_meanrev_long",
+      "bucket": "S2",
+      "exit": "fixed60",
+      "filters": [
+        "cci20_state_below_minus100"
+      ],
+      "direction": "long",
+      "sharpe": 1.3363,
+      "maxdd": -0.148116,
+      "n_trades": 9,
+      "n_ge10_3y": 4,
+      "total_return_3y": 0.943209,
+      "wf_dsr": null,
+      "constraint_fails": [],
+      "slot": "user_directed"
+    },
+    {
+      "id": "bb_meanrev_long|S2|fixed60|donchian20_break_down",
+      "entry": "bb_meanrev_long",
+      "bucket": "S2",
+      "exit": "fixed60",
+      "filters": [
+        "donchian20_break_down"
+      ],
+      "direction": "long",
+      "sharpe": 1.3363,
+      "maxdd": -0.148116,
+      "n_trades": 9,
+      "n_ge10_3y": 4,
+      "total_return_3y": 0.943209,
+      "wf_dsr": null,
+      "constraint_fails": [],
+      "slot": "user_directed"
+    },
+    {
+      "id": "bb_meanrev_long|S2|fixed60|cci20_state_below_minus100,donchian20_break_down",
+      "entry": "bb_meanrev_long",
+      "bucket": "S2",
+      "exit": "fixed60",
+      "filters": [
+        "cci20_state_below_minus100",
+        "donchian20_break_down"
+      ],
+      "direction": "long",
+      "sharpe": 1.3363,
+      "maxdd": -0.148116,
+      "n_trades": 9,
+      "n_ge10_3y": 4,
+      "total_return_3y": 0.943209,
+      "wf_dsr": null,
+      "constraint_fails": [],
+      "slot": "user_directed"
+    }
+  ],
+  "kill_switch": {
+    "source": "m5_spec.daily_signal.kill_switch (unchanged)",
+    "consecutive_losing_trades": 5,
+    "rolling_maxdd_breach": "candidate 3y maxdd * 1.5",
+    "restart": "manual_only_qoder_review"
+  },
+  "status": "IN-SAMPLE-SHADOW-PENDING",
+  "shadow_start": "2026-11-20",
+  "ruling": "no promotion path is defined for this track; any ruling is a Qoder order",
+  "log": {
+    "path": "report/r2c-shadow-log.jsonl",
+    "policy": "append-only; one record per trading day; same-date reruns skipped"
+  },
+  "live_trading": "not_authorized - shadow only",
+  "separation": "independent from the R3 shadow universe (report/shadow-config.json); never merged"
+}

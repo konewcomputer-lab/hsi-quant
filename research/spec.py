@@ -26,6 +26,10 @@ _NAMED = {
            Path(__file__).resolve().parent / "r3_spec.lock.json",
            ("version", "era_rule", "search_space", "walk_forward", "selection",
             "final_verdict", "hard_ban")),
+    "r2c": (Path(__file__).resolve().parent / "r2c_spec.yaml",
+            Path(__file__).resolve().parent / "r2c_spec.lock.json",
+            ("version", "authorization", "label", "target", "criteria_3y",
+             "conditional_track", "outputs")),
 }
 
 
