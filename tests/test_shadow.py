@@ -18,15 +18,29 @@ def _log_lines() -> int:
     return len([ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()])
 
 
-def test_shadow_config_matches_selection():
+def test_shadow_config_is_canonicalized_top3():
     config = json.loads((ROOT / "report" / "shadow-config.json").read_text(encoding="utf-8"))
     cand = json.loads((ROOT / "report" / "r3-candidates.json").read_text(encoding="utf-8"))
-    selected_ids = [p["id"] for p in cand["selected"]["L|long_flat"]["picks"]]
-    assert config["candidate_ids"] == selected_ids
-    assert len(config["candidate_ids"]) == 3
+    assert config["config_version"] == "1.1"
+    assert config["start_date"] == "2026-11-20"          # unchanged per the order
+    assert config["r3_spec_untouched"].startswith("research/r3_spec.yaml v1.0.0")
+    # recompute the canonical universe from the recorded attempts (strong check)
+    l_passers = [a for a in cand["attempts"] if a["bucket"] == "L" and a["constraints_ok"]]
+    best = {}
+    for a in l_passers:
+        key = (a["entry"], frozenset(a["filters"]))
+        if key not in best or a["sharpe"] > best[key]["sharpe"]:
+            best[key] = a
+    expected = sorted(best.values(), key=lambda a: a["sharpe"], reverse=True)[:3]
+    assert config["candidate_ids"] == [p["id"] for p in expected]
+    # three INDEPENDENT strategies: distinct (entry, filter-set) pairs
+    keys = [(c["entry"], frozenset(c["filters"])) for c in config["candidates"]]
+    assert len(keys) == len(set(keys)) == 3
+    # the superseded v1.0 permutation universe is preserved for audit
+    assert config["config_history"][0]["version"] == "1.0"
+    assert "permutations" in config["config_history"][0]["superseded_reason"]
     assert len(config["source_commit_hash"]) == 40
     assert config["status"] == "SHADOW-PENDING"
-    assert config["r3_spec_untouched"].startswith("research/r3_spec.yaml v1.0.0 lock 31de1124")
 
 
 def test_start_date_is_next_trading_day():

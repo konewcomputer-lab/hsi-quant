@@ -1,12 +1,29 @@
 {
-  "generated_utc": "2026-11-19T08:46:12+00:00",
-  "universe_source": "report/r3-candidates.json selected L|long_flat picks",
-  "source_commit_hash": "9973178c4ed1df77643bac9d2861823e2d0444a1",
+  "config_version": "1.1",
+  "config_history": [
+    {
+      "version": "1.0",
+      "candidate_ids": [
+        "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
+        "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+        "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought"
+      ],
+      "superseded_reason": "AND-commutative permutations of one filter-set (identical strategy); canonicalized per Qoder shadow revision order before the log started (no shadow data loss)"
+    }
+  ],
+  "generated_utc": "2026-11-19T08:51:01+00:00",
+  "universe_source": "report/r3-candidates.json: L passers deduped by (entry, frozenset(filters)), ranked by WF val Sharpe, top-3 independent filter-sets",
+  "canonicalization": {
+    "rule": "AND filters are commutative; order-permutations collapse",
+    "dedup_key": "entry + frozenset(filters)",
+    "selection_metric": "unchanged (wf_val_sharpe); r3_spec v1.0.0 lock 31de1124f674 untouched - canonicalization only, not a new search"
+  },
+  "source_commit_hash": "c9308b740493013f5c2a43652d844210a837012a",
   "start_date": "2026-11-20",
   "candidate_ids": [
     "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
-    "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
-    "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought"
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,vol200d_pct_expanding_below_20",
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,adx14_state_above_25"
   ],
   "candidates": [
     {
@@ -23,48 +40,45 @@
       "sharpe": 0.6260029162218219,
       "maxdd": -0.23924155416340165,
       "n_trades": 43,
-      "dsr_p_perbucket": 0.22819727934075162,
+      "dsr_p_perbucket": 0.22577113669549076,
       "constraint_fails": [],
       "slot": "passing"
     },
     {
-      "id": "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+      "id": "ma20_50_state_up|L|opposite|n225_overnight_state_down,vol200d_pct_expanding_below_20",
       "entry": "ma20_50_state_up",
       "bucket": "L",
       "exit": "opposite",
       "filters": [
         "n225_overnight_state_down",
-        "hsce_hsi_relstr_state_up",
-        "wr14_state_overbought"
+        "vol200d_pct_expanding_below_20"
       ],
       "direction": "long",
-      "sharpe": 0.6260029162218219,
-      "maxdd": -0.23924155416340165,
-      "n_trades": 43,
-      "dsr_p_perbucket": 0.22819727934075162,
+      "sharpe": 0.5651579453935031,
+      "maxdd": -0.20978583980673304,
+      "n_trades": 30,
+      "dsr_p_perbucket": 0.14524919751020848,
       "constraint_fails": [],
       "slot": "passing"
     },
     {
-      "id": "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought",
+      "id": "ma20_50_state_up|L|opposite|n225_overnight_state_down,adx14_state_above_25",
       "entry": "ma20_50_state_up",
       "bucket": "L",
       "exit": "opposite",
       "filters": [
-        "hsce_hsi_relstr_state_up",
         "n225_overnight_state_down",
-        "wr14_state_overbought"
+        "adx14_state_above_25"
       ],
       "direction": "long",
-      "sharpe": 0.6260029162218219,
-      "maxdd": -0.23924155416340165,
-      "n_trades": 43,
-      "dsr_p_perbucket": 0.22819727934075162,
+      "sharpe": 0.5642638462940129,
+      "maxdd": -0.22077265225724896,
+      "n_trades": 39,
+      "dsr_p_perbucket": 0.1442315824284578,
       "constraint_fails": [],
       "slot": "passing"
     }
   ],
-  "permutation_note": "the three recorded top-3 ids are order-permutations of one filter-set (identical metrics); frozen exactly as recorded per the order",
   "ruling_eligibility": {
     "rule": "start_date + 12 months AND >=10 completed trades",
     "min_months": 12,

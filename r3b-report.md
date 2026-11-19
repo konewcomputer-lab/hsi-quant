@@ -43,4 +43,12 @@
 - `report/r3-candidates.json`（2,738 attempts＋selected＋per-bucket DSR inputs＋source alignment 報告）、`report/r3-strategy-cards.md`（SHADOW-PENDING 狀態）、`features/registry.yaml` v3.0.0＋lock、`features/cross_conditions.py`（5 個新 kinds＋對齊器）、`research/r3_spec.yaml` v1.0.0＋lock、`ops/run_r3b.py`。
 - 測試：新增 9 項（v3 電池 6＋r3a spec 鎖定更新＋registry v3 斷言）；全套 **pytest 96/96 綠**、ruff 全過。測試過程捕捉並修正 1 個語義 bug（`gap_pct` 百分數 vs 絕對分數）——known-answer 測試即刻抓到。
 
+### Errata（2026-11-19，Qoder shadow 修訂令：canonicalization）
+
+- 本報告 §2 所列 L「top-3」係**同一 filter-set 嘅 3 個 AND 排列**（commutative → 實際 1 個獨立策略）。Shadow universe 已照修訂令改為 **L passers 去重（entry＋frozenset(filters)）後按 WF val Sharpe 排名嘅 top-3 獨立 filter-set**（見 `report/shadow-config.json` **v1.1**）：
+  1. `{N225 隔夜跌, WR14 超買, HSCE/HSI 相對強上}` shp 0.626／n=43
+  2. `{N225 隔夜跌, 低波動200d百分位}` shp 0.565／n=30
+  3. `{N225 隔夜跌, ADX14>25}` shp 0.564／n=39
+- 揀模 metric／搜索空間／**r3_spec lock `31de1124` 零改動**（canonicalization 唔係新搜索）；start_date 2026-11-20 不變，shadow log 當時未開始＝零數據損失。三個獨立 set 共同成分＝N225 隔夜跌閘門（如實記錄，唔影響獨立性判定——entry 同另外嘅 filter 各異）。
+
 完成後 **idle 等 Qoder review；shadow 起始另令**。

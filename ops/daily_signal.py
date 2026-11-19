@@ -102,7 +102,13 @@ def load_shadow_config() -> dict:
         raise FileNotFoundError(
             "report/shadow-config.json missing - run: uv run python -m ops.init_shadow"
         )
-    return json.loads(SHADOW_CONFIG.read_text(encoding="utf-8"))
+    config = json.loads(SHADOW_CONFIG.read_text(encoding="utf-8"))
+    # canonicalization guard (Qoder shadow revision order): the universe must
+    # be 3 INDEPENDENT strategies - no AND-permutation duplicates allowed
+    keys = [(c["entry"], frozenset(c["filters"])) for c in config["candidates"]]
+    if len(keys) != len(set(keys)):
+        raise ValueError("shadow universe contains duplicate (entry, filter-set) entries")
+    return config
 
 
 def months_elapsed(start: pd.Timestamp, as_of: pd.Timestamp) -> int:

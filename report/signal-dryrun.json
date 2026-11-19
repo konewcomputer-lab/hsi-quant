@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-19T08:48:01+00:00",
+  "generated_utc": "2026-11-19T08:51:34+00:00",
   "mode": "dry_run_shadow_only",
   "universe": [
     "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
-    "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
-    "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought"
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,vol200d_pct_expanding_below_20",
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,adx14_state_above_25"
   ],
   "shadow_start": "2026-11-20",
   "as_of": "2026-11-18",
@@ -36,7 +36,7 @@
       }
     },
     {
-      "candidate": "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+      "candidate": "ma20_50_state_up|L|opposite|n225_overnight_state_down,vol200d_pct_expanding_below_20",
       "status": "PRE-SHADOW",
       "position_open": false,
       "entry_trigger_today": false,
@@ -60,7 +60,7 @@
       }
     },
     {
-      "candidate": "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought",
+      "candidate": "ma20_50_state_up|L|opposite|n225_overnight_state_down,adx14_state_above_25",
       "status": "PRE-SHADOW",
       "position_open": false,
       "entry_trigger_today": false,
