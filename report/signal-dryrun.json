@@ -1,63 +1,86 @@
 {
-  "generated_utc": "2026-11-19T07:45:03+00:00",
+  "generated_utc": "2026-11-19T08:48:01+00:00",
   "mode": "dry_run_shadow_only",
+  "universe": [
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+    "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought"
+  ],
+  "shadow_start": "2026-11-20",
   "as_of": "2026-11-18",
-  "replay_window_days": 250,
   "refresh_problems": [],
-  "disclaimer": "No deployable strategy this round (see strategy cards executive summary). Shadow monitoring only; nothing here is a trade signal.",
+  "disclaimer": "No deployable strategy this round. Shadow monitoring only; status is SHADOW-PENDING until the ruling eligibility is met, and the ruling itself is a Qoder order - never an automatic output.",
   "candidates": [
     {
-      "candidate": "ma20_50_state_up|L|opposite|adx14_state_above_25,price_above_ma200",
-      "slot_status": "passing",
+      "candidate": "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
+      "status": "PRE-SHADOW",
       "position_open": false,
       "entry_trigger_today": false,
-      "exit_trigger_today": false,
-      "n_trades_window": 1,
-      "recent_trades": [
-        {
-          "entry_date": "2026-01-30",
-          "exit_date": "2026-03-09",
-          "dir": 1,
-          "reason": "opposite",
-          "truncated": false,
-          "ret": -0.07359470069780871
-        }
-      ],
-      "window_maxdd": -0.077011,
-      "kill_switch_status": {
-        "active": false,
-        "reasons": [],
-        "restart": "manual_only_qoder_review"
-      }
-    },
-    {
-      "candidate": "ma20_50_state_up|L|opposite|vol200d_pct_expanding_below_20",
-      "slot_status": "passing",
-      "position_open": false,
-      "entry_trigger_today": false,
-      "exit_trigger_today": false,
-      "n_trades_window": 0,
-      "recent_trades": [],
+      "exit_trigger_today": null,
+      "trades_to_date": 0,
+      "consecutive_losses": 0,
       "window_maxdd": 0.0,
       "kill_switch_status": {
         "active": false,
         "reasons": [],
         "restart": "manual_only_qoder_review"
+      },
+      "ruling": {
+        "eligible": false,
+        "months_elapsed": 0,
+        "trades_to_date": 0,
+        "reasons": [
+          "months=0<12",
+          "trades=0<10"
+        ]
       }
     },
     {
-      "candidate": "ma20_50_state_up|L|opposite|vol200d_pct_expanding_below_20,ma200_slope_up",
-      "slot_status": "passing",
+      "candidate": "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+      "status": "PRE-SHADOW",
       "position_open": false,
       "entry_trigger_today": false,
-      "exit_trigger_today": false,
-      "n_trades_window": 0,
-      "recent_trades": [],
+      "exit_trigger_today": null,
+      "trades_to_date": 0,
+      "consecutive_losses": 0,
       "window_maxdd": 0.0,
       "kill_switch_status": {
         "active": false,
         "reasons": [],
         "restart": "manual_only_qoder_review"
+      },
+      "ruling": {
+        "eligible": false,
+        "months_elapsed": 0,
+        "trades_to_date": 0,
+        "reasons": [
+          "months=0<12",
+          "trades=0<10"
+        ]
+      }
+    },
+    {
+      "candidate": "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought",
+      "status": "PRE-SHADOW",
+      "position_open": false,
+      "entry_trigger_today": false,
+      "exit_trigger_today": null,
+      "trades_to_date": 0,
+      "consecutive_losses": 0,
+      "window_maxdd": 0.0,
+      "kill_switch_status": {
+        "active": false,
+        "reasons": [],
+        "restart": "manual_only_qoder_review"
+      },
+      "ruling": {
+        "eligible": false,
+        "months_elapsed": 0,
+        "trades_to_date": 0,
+        "reasons": [
+          "months=0<12",
+          "trades=0<10"
+        ]
       }
     }
   ]

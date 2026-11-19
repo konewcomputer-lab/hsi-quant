@@ -1,8 +1,18 @@
-"""Daily shadow signal (DRY-RUN ONLY) for the L flagged candidates.
+"""Daily shadow signal (DRY-RUN ONLY) for the R3 SHADOW-PENDING universe.
 
-Executive conclusion of the round: NO deployable strategy. This script shadows
-the L flagged top-3 so kill-switch behaviour is observable from day one; it
-publishes nothing tradeable (m5_spec.daily_signal, pre-registered).
+Universe: report/shadow-config.json (frozen R3 L top-3 ids; Qoder shadow start
+order 2026-11-19). R1 L-3 has retired from active shadow (history preserved in
+report/signal-dryrun-r1-era.json + git history); R2 is in no shadow universe by
+design. The locked r3_spec is untouched.
+
+Discipline:
+- append-only log at report/shadow-log.jsonl: one record per trading day,
+  same-date reruns are skipped, nothing is ever rewritten
+- ruling guard: status is SHADOW-PENDING until start + 12 months AND >=10
+  completed trades; a promotion attempt before eligibility raises; even after
+  eligibility this script only flags ELIGIBLE-FOR-RULING - the ruling itself
+  is a Qoder order, never an automatic output
+- before the start date the script reports PRE-SHADOW and does not touch the log
 
 Run: uv run python -m ops.daily_signal [--no-refresh] [--out PATH]
 """
@@ -25,7 +35,10 @@ from research.walk_forward import (
     build_blended_long_leg,
 )
 
-DEFAULT_OUT = Path(__file__).resolve().parents[1] / "report" / "signal-dryrun.json"
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUT = ROOT / "report" / "signal-dryrun.json"
+SHADOW_CONFIG = ROOT / "report" / "shadow-config.json"
+SHADOW_LOG = ROOT / "report" / "shadow-log.jsonl"
 
 
 def consecutive_losing_trades(trades: list[dict]) -> int:
@@ -53,11 +66,10 @@ def refresh_data() -> list[str]:
     rc = update_data.main()
     if rc != 0:
         return ["update_data reported failures"]
-    problems = data_cache.verify_cache()
-    return list(problems)
+    return list(data_cache.verify_cache())
 
 
-def build_context(m4: dict, m3: dict) -> Context:
+def build_context(spec: dict, m3: dict) -> Context:
     from data import cache as data_cache
     from features.cross_conditions import align_series, build_any
     from features.registry import load_registry
@@ -82,22 +94,69 @@ def build_context(m4: dict, m3: dict) -> Context:
             conditions[e["id"]] = build_any(e, frames)
             entry_map[e["id"]] = {**e, "tier": tier}
     return Context(frame["close"], frame["hsi_open"], frame["high"], frame["low"],
-                   long_open, long_close, conditions, entry_map, m4)
+                   long_open, long_close, conditions, entry_map, spec)
 
 
-def load_flagged_picks() -> list[dict]:
-    m4json = json.loads(
-        (Path(__file__).resolve().parents[1] / "report" / "m4-candidates.json").read_text(
-            encoding="utf-8"
+def load_shadow_config() -> dict:
+    if not SHADOW_CONFIG.exists():
+        raise FileNotFoundError(
+            "report/shadow-config.json missing - run: uv run python -m ops.init_shadow"
         )
-    )
-    return m4json["selected"]["L|long_flat"]["picks"]
+    return json.loads(SHADOW_CONFIG.read_text(encoding="utf-8"))
 
 
-def shadow_one(ctx: Context, pick: dict, m4: dict, ks: dict, refresh_problems: list[str],
-               lo: int, hi: int) -> dict:
-    cand = _cand_from_public(pick, m4)
-    direction = m4["search_space"]["entry_direction"][cand["entry"]]
+def months_elapsed(start: pd.Timestamp, as_of: pd.Timestamp) -> int:
+    return (as_of.year - start.year) * 12 + (as_of.month - start.month)
+
+
+def ruling_eligibility(config: dict, as_of: pd.Timestamp, trades_to_date: int) -> dict:
+    """Ruling guard: eligibility = start + 12 months AND >= min trades."""
+    el = config["ruling_eligibility"]
+    start = pd.Timestamp(config["start_date"])
+    months = months_elapsed(start, pd.Timestamp(as_of))
+    reasons = []
+    if months < int(el["min_months"]):
+        reasons.append(f"months={months}<{el['min_months']}")
+    if trades_to_date < int(el["min_trades_L"]):
+        reasons.append(f"trades={trades_to_date}<{el['min_trades_L']}")
+    return {"eligible": not reasons, "months_elapsed": months,
+            "trades_to_date": trades_to_date, "reasons": reasons}
+
+
+def demand_promotion(config: dict, as_of: pd.Timestamp, trades_to_date: int) -> str:
+    """HARD GUARD: promotion output before eligibility is refused, always."""
+    el = ruling_eligibility(config, as_of, trades_to_date)
+    if not el["eligible"]:
+        raise RuntimeError(
+            f"promotion refused before eligibility: {el['reasons']} "
+            "(status stays SHADOW-PENDING; ruling is a Qoder order)"
+        )
+    return "ELIGIBLE-FOR-RULING - awaiting Qoder ruling order"
+
+
+def append_shadow_log(path: Path, as_of: pd.Timestamp, reports: list[dict]) -> bool:
+    """Append-only: one line per trading day; same-date reruns are skipped."""
+    date_str = str(pd.Timestamp(as_of).date())
+    if path.exists():
+        lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if lines:
+            last = json.loads(lines[-1])
+            if str(last.get("date")) == date_str:
+                return False  # idempotent per day; never rewrite
+    rec = {
+        "date": date_str,
+        "written_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "candidates": reports,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return True
+
+
+def shadow_candidate(ctx: Context, cand: dict, pick: dict, r3: dict, ks: dict,
+                     lo: int, hi: int) -> dict:
+    direction = r3["search_space"]["entry_direction"][cand["entry"]]
     trig = ctx.conditions[cand["entry"]]
     for f in cand["filters"]:
         trig = trig & ctx.conditions[f]
@@ -106,8 +165,20 @@ def shadow_one(ctx: Context, pick: dict, m4: dict, ks: dict, refresh_problems: l
         trig_l, trig_s, long_flat = trig, false, True
     else:
         trig_l, trig_s, long_flat = false, trig, False
-    exit_trig = ctx.conditions[m4["search_space"]["opposite_exit_pair"][cand["entry"]]]
+    pair = r3["search_space"]["opposite_exit_pair"].get(cand["entry"])
+    exit_trig = ctx.conditions[pair] if pair is not None else false
     ex = cand["exit"]
+    if lo >= hi:
+        return {
+            "candidate": pick["id"], "status": "PRE-SHADOW",
+            "position_open": False, "entry_trigger_today": bool(trig.iloc[-1]),
+            "exit_trigger_today": None, "trades_to_date": 0,
+            "consecutive_losses": 0, "window_maxdd": 0.0,
+            "kill_switch_status": {"active": False, "reasons": [],
+                                   "restart": "manual_only_qoder_review"},
+            "ruling": {"eligible": False, "months_elapsed": 0, "trades_to_date": 0,
+                        "reasons": ["shadow not started"]},
+        }
     r = run_strategy(
         trig_l, trig_s, long_flat,
         exit_rule=ex["exit_rule"], horizon=ex.get("horizon"),
@@ -128,54 +199,81 @@ def shadow_one(ctx: Context, pick: dict, m4: dict, ks: dict, refresh_problems: l
         reasons.append(f"consecutive_losing_trades={losses}")
     if dd < -(wf_dd * 1.5):
         reasons.append(f"window_maxdd={dd:.1%} breached {wf_dd * 1.5:.1%}")
-    if refresh_problems:
-        reasons.append("data_gate_failures")
     return {
         "candidate": pick["id"],
-        "slot_status": pick["slot"],
         "position_open": bool(r["held"][hi - 1]),
         "entry_trigger_today": bool(trig.iloc[hi - 1]),
         "exit_trigger_today": (
             bool(exit_trig.iloc[hi - 1]) if ex["exit_rule"] != "fixed" else None
         ),
-        "n_trades_window": len(trades),
+        "trades_to_date": len(trades),
+        "consecutive_losses": losses,
+        "window_maxdd": round(dd, 6),
         "recent_trades": [
             {k: t[k] for k in ("entry_date", "exit_date", "dir", "reason", "truncated", "ret")}
             for t in trades[-5:]
         ],
-        "window_maxdd": round(dd, 6),
-        "kill_switch_status": {
-            "active": bool(reasons),
-            "reasons": reasons,
-            "restart": "manual_only_qoder_review",
-        },
+        "kill_switch_status": {"active": bool(reasons), "reasons": reasons,
+                               "restart": "manual_only_qoder_review"},
     }
 
 
 def main(refresh: bool = True, out_path: str | None = None) -> int:
     m5 = load_named("m5")
-    m4 = load_named("m4")
     m3 = load_spec()
+    r3 = load_named("r3")
     refresh_problems: list[str] = []
     if refresh:
         refresh_problems = refresh_data()
         print(f"[refresh] problems: {refresh_problems or 'none'}")
-    ctx = build_context(m4, m3)
-    picks = load_flagged_picks()
-    days = int(m5["daily_signal"]["replay_window_days"])
-    hi = len(ctx.idx)
-    lo = max(0, hi - days)
+    config = load_shadow_config()
+    ctx = build_context(r3, m3)
+    idx = ctx.idx
+    as_of = idx[-1]
+    start = pd.Timestamp(config["start_date"])
+    pre_shadow = as_of < start
+    lo = int(idx.searchsorted(start, "left"))
+    hi = len(idx)
     ks = m5["daily_signal"]["kill_switch"]
-    reports = [shadow_one(ctx, p, m4, ks, refresh_problems, lo, hi) for p in picks]
+
+    reports = []
+    for pick in config["candidates"]:
+        cand = _cand_from_public(pick, r3)
+        rep = shadow_candidate(ctx, cand, pick, r3, ks, lo, hi)
+        if refresh_problems:
+            rep["kill_switch_status"]["active"] = True
+            rep["kill_switch_status"]["reasons"].append("data_gate_failures")
+        el = ruling_eligibility(config, as_of, rep["trades_to_date"])
+        if pre_shadow:
+            rep["status"] = "PRE-SHADOW"
+        elif not el["eligible"]:
+            rep["status"] = "SHADOW-PENDING"
+        else:
+            rep["status"] = "ELIGIBLE-FOR-RULING - awaiting Qoder ruling order"
+        rep["ruling"] = el
+        reports.append(rep)
+
+    appended = False
+    if not pre_shadow:
+        appended = append_shadow_log(SHADOW_LOG, as_of, [
+            {k: r[k] for k in ("candidate", "position_open", "entry_trigger_today",
+                               "exit_trigger_today", "trades_to_date",
+                               "kill_switch_status", "status")}
+            for r in reports
+        ])
+        print(f"[shadow-log] appended={appended} as_of={as_of.date()}")
+
     out = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "mode": "dry_run_shadow_only",
-        "as_of": str(ctx.idx[hi - 1].date()),
-        "replay_window_days": days,
+        "universe": config["candidate_ids"],
+        "shadow_start": config["start_date"],
+        "as_of": str(as_of.date()),
         "refresh_problems": refresh_problems,
         "disclaimer": (
-            "No deployable strategy this round (see strategy cards executive "
-            "summary). Shadow monitoring only; nothing here is a trade signal."
+            "No deployable strategy this round. Shadow monitoring only; "
+            "status is SHADOW-PENDING until the ruling eligibility is met, and "
+            "the ruling itself is a Qoder order - never an automatic output."
         ),
         "candidates": reports,
     }
@@ -185,9 +283,9 @@ def main(refresh: bool = True, out_path: str | None = None) -> int:
     print(f"wrote {path}")
     for r in reports:
         ks_state = "KILL" if r["kill_switch_status"]["active"] else "ok"
-        print(f"  [{ks_state}] {r['candidate']} pos_open={r['position_open']} "
-              f"entry_today={r['entry_trigger_today']} n={r['n_trades_window']} "
-              f"dd={r['window_maxdd']:+.2%}")
+        print(f"  [{r['status'][:22]:22s}|{ks_state:4s}] {r['candidate']} "
+              f"pos={r['position_open']} n={r['trades_to_date']} "
+              f"losses={r['consecutive_losses']} dd={r['window_maxdd']:+.2%}")
     return 0
 
 

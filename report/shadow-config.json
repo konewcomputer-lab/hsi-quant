@@ -1,0 +1,90 @@
+{
+  "generated_utc": "2026-11-19T08:46:12+00:00",
+  "universe_source": "report/r3-candidates.json selected L|long_flat picks",
+  "source_commit_hash": "9973178c4ed1df77643bac9d2861823e2d0444a1",
+  "start_date": "2026-11-20",
+  "candidate_ids": [
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
+    "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+    "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought"
+  ],
+  "candidates": [
+    {
+      "id": "ma20_50_state_up|L|opposite|n225_overnight_state_down,wr14_state_overbought,hsce_hsi_relstr_state_up",
+      "entry": "ma20_50_state_up",
+      "bucket": "L",
+      "exit": "opposite",
+      "filters": [
+        "n225_overnight_state_down",
+        "wr14_state_overbought",
+        "hsce_hsi_relstr_state_up"
+      ],
+      "direction": "long",
+      "sharpe": 0.6260029162218219,
+      "maxdd": -0.23924155416340165,
+      "n_trades": 43,
+      "dsr_p_perbucket": 0.22819727934075162,
+      "constraint_fails": [],
+      "slot": "passing"
+    },
+    {
+      "id": "ma20_50_state_up|L|opposite|n225_overnight_state_down,hsce_hsi_relstr_state_up,wr14_state_overbought",
+      "entry": "ma20_50_state_up",
+      "bucket": "L",
+      "exit": "opposite",
+      "filters": [
+        "n225_overnight_state_down",
+        "hsce_hsi_relstr_state_up",
+        "wr14_state_overbought"
+      ],
+      "direction": "long",
+      "sharpe": 0.6260029162218219,
+      "maxdd": -0.23924155416340165,
+      "n_trades": 43,
+      "dsr_p_perbucket": 0.22819727934075162,
+      "constraint_fails": [],
+      "slot": "passing"
+    },
+    {
+      "id": "ma20_50_state_up|L|opposite|hsce_hsi_relstr_state_up,n225_overnight_state_down,wr14_state_overbought",
+      "entry": "ma20_50_state_up",
+      "bucket": "L",
+      "exit": "opposite",
+      "filters": [
+        "hsce_hsi_relstr_state_up",
+        "n225_overnight_state_down",
+        "wr14_state_overbought"
+      ],
+      "direction": "long",
+      "sharpe": 0.6260029162218219,
+      "maxdd": -0.23924155416340165,
+      "n_trades": 43,
+      "dsr_p_perbucket": 0.22819727934075162,
+      "constraint_fails": [],
+      "slot": "passing"
+    }
+  ],
+  "permutation_note": "the three recorded top-3 ids are order-permutations of one filter-set (identical metrics); frozen exactly as recorded per the order",
+  "ruling_eligibility": {
+    "rule": "start_date + 12 months AND >=10 completed trades",
+    "min_months": 12,
+    "min_trades_L": 10
+  },
+  "promotion_criteria": "shadow Sharpe > 0 AND shadow maxDD within bucket constraints AND trade floor met AND DSR_p > 0.95 at ruling time (per-bucket pool). Failure = closed as unvalidated, same as round-1's L family.\n",
+  "kill_switch": {
+    "source": "m5_spec.daily_signal.kill_switch (unchanged)",
+    "consecutive_losing_trades": 5,
+    "rolling_maxdd_breach": "candidate wf maxdd * 1.5",
+    "restart": "manual_only_qoder_review"
+  },
+  "status": "SHADOW-PENDING",
+  "log": {
+    "path": "report/shadow-log.jsonl",
+    "policy": "append-only; one record per trading day; same-date reruns skipped"
+  },
+  "retired_universe": {
+    "R1_L_family": "retired from active shadow; history preserved in report/signal-dryrun-r1-era.json + git history",
+    "R2": "never in any shadow universe (in-sample artifacts only)"
+  },
+  "r3_spec_untouched": "research/r3_spec.yaml v1.0.0 lock 31de1124f674 unchanged"
+}

@@ -53,14 +53,16 @@ def test_window_maxdd_known():
 
 
 def test_daily_signal_dryrun_smoke(tmp_path):
+    """Updated for the R3 shadow universe: config-driven, PRE-SHADOW before start."""
     out = tmp_path / "signal.json"
     rc = daily_signal.main(refresh=False, out_path=str(out))
     assert rc == 0
     d = json.loads(out.read_text(encoding="utf-8"))
     assert d["mode"] == "dry_run_shadow_only"
+    assert d["shadow_start"] == "2026-11-20"
     assert len(d["candidates"]) == 3
     for c in d["candidates"]:
-        assert c["slot_status"] in ("passing", "descriptive")
+        assert c["status"] == "PRE-SHADOW"  # committed cache as_of 2026-11-18
         assert isinstance(c["position_open"], bool)
         assert isinstance(c["entry_trigger_today"], bool)
         assert c["kill_switch_status"]["restart"] == "manual_only_qoder_review"

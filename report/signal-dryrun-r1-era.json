@@ -1,0 +1,64 @@
+{
+  "generated_utc": "2026-11-19T07:45:03+00:00",
+  "mode": "dry_run_shadow_only",
+  "as_of": "2026-11-18",
+  "replay_window_days": 250,
+  "refresh_problems": [],
+  "disclaimer": "No deployable strategy this round (see strategy cards executive summary). Shadow monitoring only; nothing here is a trade signal.",
+  "candidates": [
+    {
+      "candidate": "ma20_50_state_up|L|opposite|adx14_state_above_25,price_above_ma200",
+      "slot_status": "passing",
+      "position_open": false,
+      "entry_trigger_today": false,
+      "exit_trigger_today": false,
+      "n_trades_window": 1,
+      "recent_trades": [
+        {
+          "entry_date": "2026-01-30",
+          "exit_date": "2026-03-09",
+          "dir": 1,
+          "reason": "opposite",
+          "truncated": false,
+          "ret": -0.07359470069780871
+        }
+      ],
+      "window_maxdd": -0.077011,
+      "kill_switch_status": {
+        "active": false,
+        "reasons": [],
+        "restart": "manual_only_qoder_review"
+      }
+    },
+    {
+      "candidate": "ma20_50_state_up|L|opposite|vol200d_pct_expanding_below_20",
+      "slot_status": "passing",
+      "position_open": false,
+      "entry_trigger_today": false,
+      "exit_trigger_today": false,
+      "n_trades_window": 0,
+      "recent_trades": [],
+      "window_maxdd": 0.0,
+      "kill_switch_status": {
+        "active": false,
+        "reasons": [],
+        "restart": "manual_only_qoder_review"
+      }
+    },
+    {
+      "candidate": "ma20_50_state_up|L|opposite|vol200d_pct_expanding_below_20,ma200_slope_up",
+      "slot_status": "passing",
+      "position_open": false,
+      "entry_trigger_today": false,
+      "exit_trigger_today": false,
+      "n_trades_window": 0,
+      "recent_trades": [],
+      "window_maxdd": 0.0,
+      "kill_switch_status": {
+        "active": false,
+        "reasons": [],
+        "restart": "manual_only_qoder_review"
+      }
+    }
+  ]
+}

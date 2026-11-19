@@ -36,4 +36,5 @@ uv run python -m ops.m1_integrity    # 生成 report/m1-integrity.json
 - R2 user-authorized in-sample 自由搜索（7,398 attempts；準則被 21–25% 組合滿足＝無鑑別力；榜首「高波動買恐慌底」家族未驗證）→ 見 `r2-report.md`＋`report/r2-winners.md`
 - R3a 新數據維度可行性＋預註冊（13/16 跨市場源可行、個股層 OUT OF SCOPE、registry v3 proposal＋r3 spec DRAFT 未鎖）→ 見 `r3a-report.md`
 - R3b 跨市場輪 WF 揀模（registry v3.0.0 鎖定、2,738 attempts、L 39 過約束但 per-bucket DSR 全 FAIL→SHADOW-PENDING）→ 見 `r3b-report.md`＋`report/r3-strategy-cards.md`
-- R3 shadow 起始／夜間 cron／下一輪：待 Qoder 另令
+- R3 shadow 起始（2026-11-20）：`report/shadow-config.json`（凍結 ids＋commit hash）、append-only `report/shadow-log.jsonl`、ruling guard（12 個月＋L≥10 前拒絕任何晉級輸出）
+- Ruling 裁決令／夜間 cron 排程／下一輪：待 Qoder
