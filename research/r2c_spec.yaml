@@ -1,57 +1,81 @@
-# R2c spec - user-directed second extension of R2 (2026-11-19), PURE HSI/2800.
+# R2c spec - user-directed second extension of R2 (2026-11-19/20), PURE HSI/2800.
+# v1.1.0 (Qoder final order, user MC-confirmed, overrides v1.0.0):
+#   1. New "有效策略" gate replaces the old tier3 auto-track trigger.
+#   2. Auto-implementation CANCELLED ("你報俾我逐個揀"): the shadow track is
+#      NOT-ACTIVE/PENDING-SELECTION until the user picks candidates.
 # IN-SAMPLE CONSISTENCY CHECK ONLY: the 3y slice is a SUBSET of the R2 5y
 # search window - passing here is NOT out-of-sample evidence and must never
-# be packaged as edge. Live trading remains unauthorized; shadow only.
+# be packaged as edge. Live trading remains unauthorized.
 
-version: 1.0.0
-locked_at_utc: "2026-11-19"
+version: 1.1.0
+locked_at_utc: "2026-11-20"
+
+v1_1_0_note: >
+  Supersedes v1.0.0 (commit 5fd636b). The old tier3 auto-track trigger is
+  overturned by the user's MC reply; the new effective-strategy gate below
+  governs, and no shadow track may be implemented until the user selects.
+  ops/daily_signal.py is restored to R3-only; r2c-shadow-config.json is removed.
 
 authorization:
-  user_directive_quote: >
-    而家係將個1,569–1,828個組合,相同準則（≥2條件、≥2次成功、≥10%利潤）去測試呢最近3年的DATA,
-    如果都OK,起碼成功至少3-4次就同我講,去叫OPENCODE整
+  user_directive_quote_mc: >
+    當有3筆交易都賺10%而冇違反(即用相同策略輸錢>15%/次數更多)即叫有效的策略,交易成功次數越多越好
+  user_directive_quote_selection: >
+    你報俾我逐個揀
+  user_directive_quote_shadow: >
+    Shadow模擬追蹤
   user_directive_quote_2: >
     唔需要在其他市場都套用到,只需要在HSI呢個市場用到就得
   scope: >
     Re-test the R2 qualifying universe (reading_a OR reading_b, union) on the
-    3y headline slice. Pure HSI/2800 - no cross-market conditions involved
-    (the R2 universe predates registry v3).
+    3y headline slice. Pure HSI/2800. Old R2 readings kept as reference
+    columns; the NEW gate governs effectiveness. The user will pick candidates
+    one by one after seeing the rankings - no automatic implementation.
 
 label: "IN-SAMPLE consistency check (3y slice is a subset of the 5y search window; NOT OOS)"
 
 target:
   source: report/r2-free-search.json
   universe: attempts with reading_a OR reading_b (union)
-  reconstruction: registry v2 conditions only (v2 ids in the frozen records)
+  reconstruction: registry v2 conditions only
 
-window_3y: "2023-11-17 .. 2026-11-17"   # m1b-aligned headline slice
+window_3y: "2023-11-17 .. 2026-11-17"
 engine:
-  warmup: full history for indicator warm-up; entries restricted inside the slice
-  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}   # plan §8
+  warmup: full history; entries restricted inside the slice (m1b discipline)
+  execution: {S1: t_plus_1_open, S2_S3_L: t_plus_1_close}
   long_leg: blended 2800 adjusted scale + flat-carry ffill (corrected engine)
   cost_side: 0.001
-  short_fee: wf default 2.5%/yr (long candidates dominate; shorts if any)
+  short_fee: wf default 2.5%/yr
 
-criteria_3y:
-  reading_a: ">=2 trades each net >= +10%"
-  reading_b: "window total return >= +10%"
-  both_ok: "5y qualifying (reading_a OR reading_b) AND 3y qualifying under the SAME reading"
-  escalation_tiers:
-    tier3: "5y qualifying AND >=3 trades in the 3y slice each net >= +10%"
-    tier4: "5y qualifying AND >=4 trades in the 3y slice each net >= +10%"
+effective_strategy_gate:   # ALL three must hold (3y slice, user MC原文)
+  rules:
+    - id: n_ge10_ge3
+      definition: ">=3 trades each net >= +10% (success count; more is better)"
+    - id: max_single_loss_le_15pct
+      definition: "no losing trade with net return < -15%"
+      encoding_disclosure: >
+        用戶『輸錢>15%』編碼做單筆虧損>15%（gate用單筆讀法）。另計maxDD欄
+        +『maxDD≤15%』替代讀法欄（兩口徑都報，gate用單筆）。
+    - id: wins_ge_losses
+      definition: "winning trades >= losing trades"
+      encoding_disclosure: >
+        用戶『次數更多』編碼做蝕錢筆數>贏錢筆數（gate要求 wins >= losses）。
+  ranking: "n_ge10 desc; ties by 3y total return desc"
+  ge4_tier: ">=4 trades each net >= +10% (labelled separately, user requested 3-4 range)"
+  alternative_maxdd_reading: "maxDD <= 15% (reported as maxDD15_alt_pass column; gate uses single-trade)"
+  old_readings_reference: "R2 reading_a / reading_b / both_ok / tier3 / tier4 kept as reference columns only"
 
-conditional_track:   # user pre-authorized ("去叫OPENCODE整")
-  trigger: "any combo with 5y qualifying AND 3y >=3 trades each >= +10% (tier3)"
-  action: separate 'R2c user-directed' shadow track in ops/daily_signal.py
-  separation: NOT mixed into the R3 shadow universe; own config + own append-only log
-  universe_rule: top-3 distinct (entry, frozenset(filters)) by 3y evidence (>=10% trades, then total)
-  config: report/r2c-shadow-config.json
-  log: report/r2c-shadow-log.jsonl (append-only, one record per trading day)
-  kill_switch: m5_spec unchanged
-  status: IN-SAMPLE-SHADOW-PENDING; no promotion path is defined - any ruling is a Qoder order
-  live_trading: not_authorized
-  zero_case: if no combo meets the trigger, do NOT implement the track; report null
+selection:
+  process: "user picks candidates one by one from the rankings (你報俾我逐個揀)"
+  implementation: "separate order after user selection - never automatic"
+  shadow_mode: "Shadow模擬追蹤 (live trading unauthorized)"
+  r3_isolation: "R3 shadow universe / shadow-log.jsonl / r3_spec lock zero-touch"
+  r2c_shadow_config: removed (was auto-created under v1.0.0; user overturned)
+  consistency_role: "report/r2c-3yr-consistency.json is the candidate list for selection"
 
 outputs:
-  consistency: report/r2c-3yr-consistency.json (all union combos, both windows, evidence)
-  report: r2c-report.md (rankings, tier3/tier4 lists, null if empty)
+  consistency: >
+    report/r2c-3yr-consistency.json (all union combos: 5y+3y metrics,
+    per-trade evidence, new gate fields)
+  report: >
+    r2c-report.md (effective-strategy rankings + per-trade evidence +
+    awaiting user selection; null if empty)

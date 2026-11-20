@@ -28,8 +28,8 @@ _NAMED = {
             "final_verdict", "hard_ban")),
     "r2c": (Path(__file__).resolve().parent / "r2c_spec.yaml",
             Path(__file__).resolve().parent / "r2c_spec.lock.json",
-            ("version", "authorization", "label", "target", "criteria_3y",
-             "conditional_track", "outputs")),
+            ("version", "authorization", "label", "target", "window_3y",
+             "effective_strategy_gate", "selection", "outputs")),
 }
 
 

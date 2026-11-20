@@ -1,11 +1,12 @@
 """R2c: re-test the R2 qualifying universe on the 3y headline slice (user order).
 
 Run: uv run python -m ops.run_r2c
+v1.1.0 (Qoder final order, user MC-confirmed): new effective-strategy gate;
+NO auto-implementation; daily_signal restored to R3-only; the shadow config
+is removed. This script is the candidate-list generator for user selection.
+
 IN-SAMPLE CONSISTENCY CHECK ONLY (r2c_spec.label): the 3y slice sits INSIDE the
 R2 5y search window - this is not OOS and nothing here may be packaged as edge.
-Writes report/r2c-3yr-consistency.json; if the conditional-track trigger fires
-(tier3 non-empty), it also writes report/r2c-shadow-config.json for the separate
-'R2c user-directed' shadow track (implemented in ops/daily_signal.py).
 """
 
 import json
@@ -27,7 +28,6 @@ from research.walk_forward import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PATH = ROOT / "report" / "r2c-3yr-consistency.json"
-TRACK_CONFIG_PATH = ROOT / "report" / "r2c-shadow-config.json"
 
 
 def eval_window(ctx: Context, cand: dict, m4: dict, lo: int, hi: int) -> dict:
@@ -62,6 +62,10 @@ def eval_window(ctx: Context, cand: dict, m4: dict, lo: int, hi: int) -> dict:
     eq = np.cumprod(1.0 + rets)
     peak = np.maximum.accumulate(eq)
     maxdd = float((eq / peak - 1.0).min())
+    rets_list = [t["ret"] for t in trades]
+    wins = sum(1 for x in rets_list if x > 0)
+    losses = sum(1 for x in rets_list if x <= 0)
+    max_single_loss = min(rets_list) if rets_list else 0.0
     ge10 = [t for t in trades if t["ret"] >= 0.10]
     return {
         "total_return": round(total, 6),
@@ -69,6 +73,9 @@ def eval_window(ctx: Context, cand: dict, m4: dict, lo: int, hi: int) -> dict:
         "maxdd": round(maxdd, 6),
         "n_trades": len(trades),
         "n_ge10": len(ge10),
+        "wins": wins,
+        "losses": losses,
+        "max_single_loss": round(max_single_loss, 6),
         "trades": trades,
     }
 
@@ -79,8 +86,7 @@ def main() -> int:
     m3 = load_spec()
     r2 = json.loads((ROOT / "report" / "r2-free-search.json").read_text(encoding="utf-8"))
     union = [a for a in r2["attempts"] if a["reading_a"] or a["reading_b"]]
-    print(f"R2 qualifying union: {len(union)} combos "
-          f"(a={r2['reading_a_count']}, b={r2['reading_b_count']})")
+    print(f"R2 qualifying union: {len(union)} combos")
 
     from data import cache as data_cache
     from features.cross_conditions import align_series, build_any
@@ -111,17 +117,30 @@ def main() -> int:
     print(f"3y slice: {ctx.idx[lo].date()} .. {ctx.idx[hi-1].date()} ({hi - lo}d)")
 
     rows: list[dict] = []
-    evidence: list[dict] = []
     for a in union:
         cand = {
             "entry": a["entry"], "bucket": a["bucket"], "exit_label": a["exit"],
             "exit": exit_from_label(a["exit"], a["bucket"], m4), "filters": a["filters"],
         }
         w3 = eval_window(ctx, cand, m4, lo, hi)
-        ok_a3 = w3["n_ge10"] >= 2
-        ok_b3 = w3["total_return"] >= 0.10
+        # ---- new effective-strategy gate (r2c_spec v1.1.0) ----
+        new_gate_pass = bool(
+            w3["n_ge10"] >= 3
+            and w3["max_single_loss"] > -0.15   # no single loss < -15%
+            and w3["wins"] >= w3["losses"]
+        )
+        ge4_tier = bool(w3["n_ge10"] >= 4)
+        maxdd15_alt = bool(w3["maxdd"] >= -0.15)  # alternative reading (not the gate)
+        ok_a3 = w3["n_ge10"] >= 2   # old reading_a reference
+        ok_b3 = w3["total_return"] >= 0.10   # old reading_b reference
         both_a = a["reading_a"] and ok_a3
         both_b = a["reading_b"] and ok_b3
+
+        trades_evidence = [
+            {k: t[k] for k in ("dir", "entry_date", "exit_date", "reason",
+                                "truncated", "ret")}
+            for t in w3["trades"]
+        ]
         row = {
             "id": a["id"], "entry": a["entry"], "direction": a["direction"],
             "bucket": a["bucket"], "exit": a["exit"], "filters": a["filters"],
@@ -129,124 +148,84 @@ def main() -> int:
                    "total_return": a["total_return"], "n_trades": a["n_trades"],
                    "n_ge10": a["n_ge10"]},
             "y3": {k: w3[k] for k in ("total_return", "sharpe", "maxdd",
-                                      "n_trades", "n_ge10")},
+                                      "n_trades", "n_ge10", "wins", "losses",
+                                      "max_single_loss")},
+            # old readings (reference only)
             "ok_a_3y": ok_a3, "ok_b_3y": ok_b3,
             "both_ok": bool(both_a or both_b),
             "tier3": bool((a["reading_a"] or a["reading_b"]) and w3["n_ge10"] >= 3),
-            "tier4": bool((a["reading_a"] or a["reading_b"]) and w3["n_ge10"] >= 4),
+            "tier4": ge4_tier,
+            # new gate (governs)
+            "new_gate_pass": new_gate_pass,
+            "ge4_tier": ge4_tier,
+            "maxDD15_alt_pass": maxdd15_alt,
+            "y3_trades": trades_evidence,
         }
         rows.append(row)
-        if row["both_ok"]:
-            evidence.append({
-                "id": a["id"],
-                "y3_trades": [
-                    {k: t[k] for k in ("dir", "entry_date", "exit_date", "reason",
-                                       "truncated", "ret")}
-                    for t in w3["trades"]
-                ],
-            })
 
-    both = [r for r in rows if r["both_ok"]]
-    t3 = [r for r in rows if r["tier3"]]
-    t4 = [r for r in rows if r["tier4"]]
-    print(f"both_ok: {len(both)} / {len(union)}; tier3: {len(t3)}; tier4: {len(t4)}")
+    effective = [r for r in rows if r["new_gate_pass"]]
+    print(f"effective (new gate): {len(effective)} / {len(union)}")
+    print(f"  ge4_tier: {sum(1 for r in rows if r['ge4_tier'])}")
+    print(f"  maxDD15_alt (all): {sum(1 for r in rows if r['maxDD15_alt_pass'])}")
 
-    # canonicalized rankings (entry + frozenset(filters)) for readability
+    # canonicalized rankings (entry + frozenset(filters))
     best = {}
-    for r in both:
+    for r in effective:
         key = (r["entry"], frozenset(r["filters"]))
         if key not in best or r["y3"]["n_ge10"] > best[key]["y3"]["n_ge10"]:
             best[key] = r
-    ranked = sorted(best.values(),
-                    key=lambda r: (r["y3"]["n_ge10"], r["y3"]["total_return"]),
-                    reverse=True)
-    print("top canonical both_ok:")
-    for r in ranked[:10]:
-        print(f"  {r['id']}  3y_ge10={r['y3']['n_ge10']} 3y_tot={r['y3']['total_return']:+.2%} "
-              f"5y_tot={r['y5']['total_return']:+.2%}")
-
-    # conditional track (pre-authorized by the user directive)
-    track_written = False
-    if t3:
-        tbest = {}
-        for r in t3:
-            key = (r["entry"], frozenset(r["filters"]))
-            if key not in tbest or r["y3"]["n_ge10"] > tbest[key]["y3"]["n_ge10"]:
-                tbest[key] = r
-        tranked = sorted(tbest.values(),
-                         key=lambda r: (r["y3"]["n_ge10"], r["y3"]["total_return"]),
-                         reverse=True)[:3]
-        track_config = {
-            "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-            "track": "R2c user-directed (IN-SAMPLE; user directive 2026-11-19)",
-            "user_directive_quote": spec["authorization"]["user_directive_quote"],
-            "user_directive_quote_2": spec["authorization"]["user_directive_quote_2"],
-            "label": spec["label"],
-            "universe_source": "report/r2c-3yr-consistency.json tier3, canonicalized",
-            "source_commit_hash": _git_head(),
-            "candidate_ids": [r["id"] for r in tranked],
-            "candidates": [
-                {
-                    "id": r["id"], "entry": r["entry"], "bucket": r["bucket"],
-                    "exit": r["exit"], "filters": r["filters"], "direction": r["direction"],
-                    "sharpe": r["y3"]["sharpe"], "maxdd": r["y3"]["maxdd"],
-                    "n_trades": r["y3"]["n_trades"], "n_ge10_3y": r["y3"]["n_ge10"],
-                    "total_return_3y": r["y3"]["total_return"],
-                    "wf_dsr": None,  # not applicable: IN-SAMPLE track by user directive
-                    "constraint_fails": [], "slot": "user_directed",
-                }
-                for r in tranked
-            ],
-            "kill_switch": {
-                "source": "m5_spec.daily_signal.kill_switch (unchanged)",
-                "consecutive_losing_trades": 5,
-                "rolling_maxdd_breach": "candidate 3y maxdd * 1.5",
-                "restart": "manual_only_qoder_review",
-            },
-            "status": "IN-SAMPLE-SHADOW-PENDING",
-            "shadow_start": "2026-11-20",  # operationally aligned with the R3 track cron
-            "ruling": ("no promotion path is defined for this track; any ruling "
-                       "is a Qoder order"),
-            "log": {
-                "path": "report/r2c-shadow-log.jsonl",
-                "policy": "append-only; one record per trading day; same-date reruns skipped",
-            },
-            "live_trading": "not_authorized - shadow only",
-            "separation": ("independent from the R3 shadow universe "
-                           "(report/shadow-config.json); never merged"),
-        }
-        TRACK_CONFIG_PATH.write_text(
-            json.dumps(track_config, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
-        track_written = True
-        print(f"wrote {TRACK_CONFIG_PATH.name} (tier3 track, {len(tranked)} candidates)")
-    else:
-        print("tier3 EMPTY: conditional track NOT implemented (per spec zero-case)")
+    ranked = sorted(
+        best.values(),
+        key=lambda r: (r["y3"]["n_ge10"], r["y3"]["total_return"]),
+        reverse=True,
+    )
+    print("top canonical effective strategies:")
+    for i, r in enumerate(ranked[:20]):
+        ge4 = " [>=4]" if r["ge4_tier"] else ""
+        print(f"  {i+1:2d}. {r['id']}  n_ge10={r['y3']['n_ge10']} "
+              f"3y_tot={r['y3']['total_return']:+.2%} "
+              f"maxloss={r['y3']['max_single_loss']:+.2%} "
+              f"w/l={r['y3']['wins']}/{r['y3']['losses']} "
+              f"dd={r['y3']['maxdd']:+.2%}{ge4}")
 
     out = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "spec_version": spec["version"],
         "label": spec["label"],
-        "user_directive_quote": spec["authorization"]["user_directive_quote"],
+        "user_mc_quote": spec["authorization"]["user_directive_quote_mc"],
         "window_3y": [str(ctx.idx[lo].date()), str(ctx.idx[hi - 1].date())],
         "universe_size": len(union),
-        "counts": {"both_ok": len(both), "tier3": len(t3), "tier4": len(t4)},
-        "track_written": track_written,
+        "counts": {
+            "new_gate_pass": len(effective),
+            "ge4_tier": sum(1 for r in rows if r["ge4_tier"]),
+            "both_ok": sum(1 for r in rows if r["both_ok"]),   # old reference
+            "tier3": sum(1 for r in rows if r["tier3"]),       # old reference
+            "tier4": sum(1 for r in rows if r["tier4"]),       # old reference
+        },
+        "ranking_rule": "n_ge10 desc; ties by 3y total return desc (user: 越多越好)",
         "combos": rows,
-        "evidence_both_ok": evidence,
+        "effective_ranked_canonical": [
+            {
+                "rank": i + 1, "id": r["id"], "entry": r["entry"],
+                "direction": r["direction"], "bucket": r["bucket"],
+                "exit": r["exit"], "filters": r["filters"],
+                "n_ge10": r["y3"]["n_ge10"], "total_3y": r["y3"]["total_return"],
+                "maxdd": r["y3"]["maxdd"],
+                "max_single_loss": r["y3"]["max_single_loss"],
+                "wins": r["y3"]["wins"], "losses": r["y3"]["losses"],
+                "ge4_tier": r["ge4_tier"], "maxdd15_alt": r["maxDD15_alt_pass"],
+                "y3_trades": r["y3_trades"],
+            }
+            for i, r in enumerate(ranked[:60])
+        ],
+        "selection_note": (
+            "user picks candidates one by one (你報俾我逐個揀); "
+            "no shadow track implemented until a selection order"
+        ),
     }
     OUT_PATH.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"wrote {OUT_PATH}")
     return 0
-
-
-def _git_head() -> str:
-    import shutil
-    import subprocess
-
-    git = shutil.which("git") or str(Path.home() / "AppData/Local/Programs/Git/cmd/git.exe")
-    o = subprocess.run([git, "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
-    return o.stdout.strip()
 
 
 if __name__ == "__main__":

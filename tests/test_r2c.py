@@ -1,99 +1,78 @@
-"""R2c tests: spec lock, consistency JSON structure, tier3 track config, dual-track smoke."""
+"""R2c v1.1.0 tests: spec lock + new gate, consistency JSON structure, no track config."""
 
 import json
 from pathlib import Path
 
-from ops import daily_signal
+from research.spec import load_named, verify_named_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_r2c_spec_locked_and_authorized():
-    from research.spec import load_named, verify_named_lock
-
+def test_r2c_spec_v1_1_0_locked():
     spec = load_named("r2c")
-    assert spec["version"] == "1.0.0"
-    q = spec["authorization"]["user_directive_quote"]
-    assert "1,569–1,828個組合" in q
-    assert "起碼成功至少3-4次就同我講" in q
-    assert "去叫OPENCODE整" in q
-    q2 = spec["authorization"]["user_directive_quote_2"]
-    assert "只需要在HSI呢個市場用到就得" in q2
-    assert "NOT OOS" in spec["label"]  # explicit non-claim, no packaging
-    assert spec["criteria_3y"]["escalation_tiers"]["tier3"].startswith("5y qualifying AND >=3")
-    assert spec["conditional_track"]["live_trading"].startswith("not_authorized")
+    assert spec["version"] == "1.1.0"
+    q = spec["authorization"]["user_directive_quote_mc"]
+    assert "當有3筆交易都賺10%" in q
+    assert "輸錢>15%/次數更多" in q
+    assert "交易成功次數越多越好" in q
+    assert "你報俾我逐個揀" in spec["authorization"]["user_directive_quote_selection"]
+    assert "Shadow模擬追蹤" in spec["authorization"]["user_directive_quote_shadow"]
+    assert "NOT OOS" in spec["label"]
+    gate = spec["effective_strategy_gate"]["rules"]
+    assert len(gate) == 3
+    assert gate[0]["id"] == "n_ge10_ge3"
+    assert gate[1]["id"] == "max_single_loss_le_15pct"
+    assert gate[2]["id"] == "wins_ge_losses"
+    assert "單筆" in gate[1]["encoding_disclosure"]
+    assert "蝕錢筆數" in gate[2]["encoding_disclosure"]
+    assert "never automatic" in spec["selection"]["implementation"]
     assert verify_named_lock("r2c") == []
 
 
-def test_consistency_json_structure_and_counts():
+def test_consistency_json_v1_1_0_new_gate_fields():
     d = json.loads((ROOT / "report" / "r2c-3yr-consistency.json").read_text(encoding="utf-8"))
     r2 = json.loads((ROOT / "report" / "r2-free-search.json").read_text(encoding="utf-8"))
     union = [a for a in r2["attempts"] if a["reading_a"] or a["reading_b"]]
-    assert d["universe_size"] == len(union) == 2361
-    assert "NOT OOS" in d["label"]
-    assert len(d["combos"]) == d["universe_size"]
+    assert d["spec_version"] == "1.1.0"
+    assert d["universe_size"] == len(union)
     for c in d["combos"]:
-        assert set(c["y5"]) >= {"reading_a", "reading_b", "total_return", "n_ge10"}
-        assert set(c["y3"]) >= {"total_return", "n_trades", "n_ge10"}
-        # flag consistency: both_ok requires 5y AND 3y under the SAME reading
-        if c["both_ok"]:
-            assert (
-                (c["y5"]["reading_a"] and c["ok_a_3y"])
-                or (c["y5"]["reading_b"] and c["ok_b_3y"])
-            )
-        if c["tier3"]:
+        # new gate fields present
+        assert "new_gate_pass" in c
+        assert "ge4_tier" in c
+        assert "maxDD15_alt_pass" in c
+        assert "y3_trades" in c
+        for k in ("wins", "losses", "max_single_loss"):
+            assert k in c["y3"]
+        # gate logic consistency
+        if c["new_gate_pass"]:
             assert c["y3"]["n_ge10"] >= 3
-    counts = d["counts"]
-    assert counts["tier4"] <= counts["tier3"] <= counts["both_ok"] <= d["universe_size"]
-    assert len(d["evidence_both_ok"]) == counts["both_ok"]
-    rows_by_id = {c["id"]: c for c in d["combos"]}
-    for e in d["evidence_both_ok"][:50]:
-        assert len(e["y3_trades"]) >= 1                      # both_ok may be reading_b-only
-        if rows_by_id[e["id"]]["ok_a_3y"]:
-            assert len(e["y3_trades"]) >= 2                  # reading_a path needs >=2 trades
-            assert rows_by_id[e["id"]]["y3"]["n_ge10"] >= 2
+            assert c["y3"]["max_single_loss"] > -0.15
+            assert c["y3"]["wins"] >= c["y3"]["losses"]
+    # counts present
+    assert d["counts"]["new_gate_pass"] > 0
+    assert d["counts"]["ge4_tier"] <= d["counts"]["new_gate_pass"]
+    # ranked canonical list
+    assert len(d["effective_ranked_canonical"]) > 0
+    for r in d["effective_ranked_canonical"]:
+        assert r["n_ge10"] >= 3
+        assert r["max_single_loss"] > -0.15
+        assert r["wins"] >= r["losses"]
+        assert len(r["y3_trades"]) >= 3
+    assert "你報俾我逐個揀" in d["selection_note"]
 
 
-def test_r2c_track_config():
-    cfg = json.loads((ROOT / "report" / "r2c-shadow-config.json").read_text(encoding="utf-8"))
-    assert cfg["track"].startswith("R2c user-directed")
-    assert "NOT OOS" in cfg["label"]
-    assert "去叫OPENCODE整" in cfg["user_directive_quote"]
-    assert cfg["live_trading"] == "not_authorized - shadow only"
-    assert cfg["shadow_start"] == "2026-11-20"
-    assert cfg["log"]["path"] == "report/r2c-shadow-log.jsonl"
-    assert "never merged" in cfg["separation"]
-    assert "no promotion path" in cfg["ruling"]
-    keys = [(c["entry"], frozenset(c["filters"])) for c in cfg["candidates"]]
-    assert len(keys) == len(set(keys)) == 3
-    for c in cfg["candidates"]:
-        assert c["n_ge10_3y"] >= 3  # tier3 trigger satisfied
-    ks = cfg["kill_switch"]
-    assert ks["consecutive_losing_trades"] == 5
-    assert ks["restart"] == "manual_only_qoder_review"
+def test_no_r2c_shadow_track_config():
+    """v1.1.0: auto-implementation cancelled; config file must NOT exist."""
+    assert not (ROOT / "report" / "r2c-shadow-config.json").exists()
 
 
-def test_daily_signal_dual_track_pre_shadow(tmp_path):
-    out = tmp_path / "signal.json"
-    log_r3 = ROOT / "report" / "shadow-log.jsonl"
-    log_r2c = ROOT / "report" / "r2c-shadow-log.jsonl"
-    n_r3 = _lines(log_r3)
-    n_r2c = _lines(log_r2c)
+def test_daily_signal_is_r3_only(tmp_path):
+    """daily_signal must NOT have any r2c_track key (restored to R3-only)."""
+    from ops import daily_signal
+
+    out = tmp_path / "sig.json"
     rc = daily_signal.main(refresh=False, out_path=str(out))
     assert rc == 0
     d = json.loads(out.read_text(encoding="utf-8"))
-    assert len(d["candidates"]) == 3                      # R3 track
-    assert "r2c_track" in d and len(d["r2c_track"]["candidates"]) == 3
-    assert d["r2c_track"]["shadow_start"] == "2026-11-20"
-    for c in d["candidates"] + d["r2c_track"]["candidates"]:
-        assert c["status"] == "PRE-SHADOW"                # as_of 2026-11-18 < start
-        assert c["kill_switch_status"]["restart"] == "manual_only_qoder_review"
-    for r in d["r2c_track"]["candidates"]:
-        assert "no promotion path" in " ".join(r["ruling"]["reasons"])
-    assert _lines(log_r3) == n_r3 and _lines(log_r2c) == n_r2c  # logs untouched pre-start
-
-
-def _lines(p: Path) -> int:
-    if not p.exists():
-        return 0
-    return len([ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()])
+    assert "r2c_track" not in d
+    assert len(d["candidates"]) == 3  # R3 only

@@ -269,46 +269,6 @@ def main(refresh: bool = True, out_path: str | None = None) -> int:
         ])
         print(f"[shadow-log] appended={appended} as_of={as_of.date()}")
 
-    # ---- track 2: R2c user-directed (IN-SAMPLE; separate config + log, never merged) ----
-    r2c_track: dict | None = None
-    r2c_path = ROOT / "report" / "r2c-shadow-config.json"
-    if r2c_path.exists():
-        m4 = load_named("m4")  # R2c candidates are registry-v2 entries
-        r2c_config = json.loads(r2c_path.read_text(encoding="utf-8"))
-        r2c_start = pd.Timestamp(r2c_config.get("shadow_start", "2026-11-20"))
-        r2c_pre = as_of < r2c_start
-        lo2 = int(idx.searchsorted(r2c_start, "left"))
-        r2c_reports = []
-        for pick in r2c_config["candidates"]:
-            cand = _cand_from_public(pick, m4)
-            rep = shadow_candidate(ctx, cand, pick, m4, ks, lo2, hi)
-            if refresh_problems:
-                rep["kill_switch_status"]["active"] = True
-                rep["kill_switch_status"]["reasons"].append("data_gate_failures")
-            rep["status"] = "PRE-SHADOW" if r2c_pre else "IN-SAMPLE-SHADOW-PENDING"
-            rep["ruling"] = {
-                "eligible": False, "trades_to_date": rep["trades_to_date"],
-                "reasons": ["no promotion path defined for this track; "
-                            "any ruling is a Qoder order"],
-            }
-            r2c_reports.append(rep)
-        if not r2c_pre:
-            appended2 = append_shadow_log(
-                ROOT / "report" / "r2c-shadow-log.jsonl", as_of, [
-                    {k: r[k] for k in ("candidate", "position_open",
-                                       "entry_trigger_today", "exit_trigger_today",
-                                       "trades_to_date", "kill_switch_status", "status")}
-                    for r in r2c_reports
-                ]
-            )
-            print(f"[r2c-shadow-log] appended={appended2} as_of={as_of.date()}")
-        r2c_track = {
-            "track": r2c_config["track"],
-            "label": r2c_config["label"],
-            "shadow_start": str(r2c_start.date()),
-            "candidates": r2c_reports,
-        }
-
     out = {
         "generated_utc": datetime.now(UTC).isoformat(timespec="seconds"),
         "mode": "dry_run_shadow_only",
@@ -323,8 +283,6 @@ def main(refresh: bool = True, out_path: str | None = None) -> int:
         ),
         "candidates": reports,
     }
-    if r2c_track is not None:
-        out["r2c_track"] = r2c_track
     path = Path(out_path) if out_path else DEFAULT_OUT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -334,13 +292,6 @@ def main(refresh: bool = True, out_path: str | None = None) -> int:
         print(f"  [{r['status'][:22]:22s}|{ks_state:4s}] {r['candidate']} "
               f"pos={r['position_open']} n={r['trades_to_date']} "
               f"losses={r['consecutive_losses']} dd={r['window_maxdd']:+.2%}")
-    if r2c_track is not None:
-        print(f"[R2c track] {r2c_track['track']} (start {r2c_track['shadow_start']})")
-        for r in r2c_track["candidates"]:
-            ks_state = "KILL" if r["kill_switch_status"]["active"] else "ok"
-            print(f"  [{r['status'][:22]:22s}|{ks_state:4s}] {r['candidate']} "
-                  f"pos={r['position_open']} n={r['trades_to_date']} "
-                  f"losses={r['consecutive_losses']} dd={r['window_maxdd']:+.2%}")
     return 0
 
 
